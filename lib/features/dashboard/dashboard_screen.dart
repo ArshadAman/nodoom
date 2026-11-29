@@ -128,6 +128,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       notificationGraceEnabled: settings.notificationGraceEnabled,
       isPipDead: preStage == PetStage.dead,
       pomodoroEndsAtMs: settings.pomodoroEndsAtEpochMs,
+      pomodoroBreakEndsAtMs: settings.pomodoroBreakEndsAtEpochMs,
     );
 
     await db.checkAndApplyFamilyLossIfExpired(DateTime.now());

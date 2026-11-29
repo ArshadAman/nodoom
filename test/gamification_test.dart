@@ -96,7 +96,8 @@ void main() {
       expect(PetHealthCalculator.legacyTierForStreak(1000), 7);
     });
 
-    test('Pomodoro session start, cancel, and complete rewards HP and bonus min',
+    test(
+        'Pomodoro session start, cancel, and complete rewards HP and immediate break window',
         () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
@@ -117,14 +118,76 @@ void main() {
       expect((await db.getSettings()).pomodoroEndsAtEpochMs, 0);
       expect((await db.getSettings()).pomodoroSessionsCompleted, 0);
 
+      // 25m -> 5m immediate break
       await db.startPomodoroSession(durationMinutes: 25, now: t0);
-      await db.completePomodoroSession(dateKey: '2026-11-29');
+      final tDone = t0.add(const Duration(minutes: 25));
+      final breakMins25 = await db.completePomodoroSession(
+        dateKey: '2026-11-29',
+        now: tDone,
+      );
+      expect(breakMins25, 5);
       final done = await db.getSettings();
       expect(done.pomodoroEndsAtEpochMs, 0);
       expect(done.pomodoroSessionsCompleted, 1);
-      expect(done.bonusFocusMinutes, 2);
+      expect(done.bonusFocusMinutes, 0);
+      expect(
+        done.pomodoroBreakEndsAtEpochMs,
+        tDone.add(const Duration(minutes: 5)).millisecondsSinceEpoch,
+      );
       expect(done.lastCuredDateKey, '2026-11-29');
       expect(done.curedAtMinutes, 48);
+
+      // 15m -> 3m and 50m -> 10m
+      expect(AppDatabase.pomodoroBreakMinutesForDuration(15), 3);
+      expect(AppDatabase.pomodoroBreakMinutesForDuration(50), 10);
+    });
+
+    test('Urge Points enforce 60s cooldown, 5/day cap, and grant Free Pass at 30',
+        () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.ensureInitialized();
+
+      final day1 = DateTime(2026, 11, 23, 10, 0);
+      final r1 = await db.recordUrgeResisted(now: day1);
+      expect(r1.awarded, isTrue);
+
+      // Within 60s cooldown -> rejected
+      final cooldownRes =
+          await db.recordUrgeResisted(now: day1.add(const Duration(seconds: 30)));
+      expect(cooldownRes.awarded, isFalse);
+      expect(cooldownRes.reason, 'cooldown');
+
+      // 4 more valid urges on day1 (total 5)
+      for (var i = 1; i <= 4; i++) {
+        final r = await db.recordUrgeResisted(
+          now: day1.add(Duration(minutes: i * 2)),
+        );
+        expect(r.awarded, isTrue);
+      }
+
+      // 6th urge on same day -> daily_cap
+      final capRes = await db.recordUrgeResisted(
+        now: day1.add(const Duration(minutes: 20)),
+      );
+      expect(capRes.awarded, isFalse);
+      expect(capRes.reason, 'daily_cap');
+
+      // Collect 25 more across 5 more days (30 total) -> earns 1 Free Break Pass
+      var earned = false;
+      for (var d = 1; d <= 5; d++) {
+        final base = day1.add(Duration(days: d));
+        for (var u = 0; u < 5; u++) {
+          final res = await db.recordUrgeResisted(
+            now: base.add(Duration(minutes: u * 2)),
+          );
+          if (res.earnedFreePass) earned = true;
+        }
+      }
+      expect(earned, isTrue);
+      final s = await db.getSettings();
+      expect(await db.getBreakPassBalance(), 1);
+      expect(s.urgePointsProgress, 0);
     });
   });
 }

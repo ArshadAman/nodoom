@@ -19,6 +19,22 @@ class BreakPassSpendSummary {
   final Map<String, int> countsByPackage;
 }
 
+class UrgeRecordResult {
+  const UrgeRecordResult({
+    required this.awarded,
+    required this.urgesToday,
+    required this.urgeProgress,
+    this.earnedFreePass = false,
+    this.reason,
+  });
+
+  final bool awarded;
+  final int urgesToday;
+  final int urgeProgress;
+  final bool earnedFreePass;
+  final String? reason; // 'daily_cap' | 'cooldown'
+}
+
 @DriftDatabase(
   tables: [
     RestrictedApps,
@@ -33,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'no_doom_db'));
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -107,6 +123,17 @@ class AppDatabase extends _$AppDatabase {
           if (from < 13) {
             await migrator.addColumn(appSettings, appSettings.soundEffectsEnabled);
             await migrator.addColumn(appSettings, appSettings.pomodoroSoundscape);
+          }
+          if (from < 14) {
+            await migrator.addColumn(
+              appSettings,
+              appSettings.pomodoroBreakEndsAtEpochMs,
+            );
+            await migrator.addColumn(appSettings, appSettings.urgePointsProgress);
+            await migrator.addColumn(
+              appSettings,
+              appSettings.lastUrgeRecordedAtEpochMs,
+            );
           }
         },
       );
@@ -492,20 +519,52 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  static const int maxUrgesPerDay = 5;
+  static const int urgeCooldownMs = 60 * 1000;
+  static const int urgePointsPerFreePass = 30;
+
   /// Records a resisted urge when the user leaves a locked app instead of paying.
-  Future<void> recordUrgeResisted({DateTime? now}) async {
+  /// Enforces max 5/day and a 60s cooldown; every 30 Urge Points grants 1 Free 10m Break Pass.
+  Future<UrgeRecordResult> recordUrgeResisted({DateTime? now}) async {
     final currentTime = now ?? DateTime.now();
+    final nowMs = currentTime.millisecondsSinceEpoch;
     final todayKey = FocusDateUtils.toDateKey(currentTime);
     final weekKey = FocusDateUtils.isoWeekKey(currentTime);
-    await transaction(() async {
+
+    return transaction(() async {
       final settings = await getSettings();
       final sameDay = settings.urgesResistedDateKey == todayKey;
+      final todayCount = sameDay ? settings.urgesResistedToday : 0;
+
+      if (todayCount >= maxUrgesPerDay) {
+        return UrgeRecordResult(
+          awarded: false,
+          urgesToday: todayCount,
+          urgeProgress: settings.urgePointsProgress,
+          reason: 'daily_cap',
+        );
+      }
+
+      if (settings.lastUrgeRecordedAtEpochMs > 0 &&
+          (nowMs - settings.lastUrgeRecordedAtEpochMs) < urgeCooldownMs) {
+        return UrgeRecordResult(
+          awarded: false,
+          urgesToday: todayCount,
+          urgeProgress: settings.urgePointsProgress,
+          reason: 'cooldown',
+        );
+      }
+
       final sameWeek = settings.weeklyQuestWeekKey == weekKey;
+      final nextProgressRaw = settings.urgePointsProgress + 1;
+      final earnedFreePass = nextProgressRaw >= urgePointsPerFreePass;
+      final nextProgress =
+          earnedFreePass ? nextProgressRaw - urgePointsPerFreePass : nextProgressRaw;
+
       await updateSettings(
         AppSettingsCompanion(
           urgesResistedTotal: Value(settings.urgesResistedTotal + 1),
-          urgesResistedToday:
-              Value((sameDay ? settings.urgesResistedToday : 0) + 1),
+          urgesResistedToday: Value(todayCount + 1),
           urgesResistedDateKey: Value(todayKey),
           weeklyQuestWeekKey: Value(weekKey),
           weeklyUrgesResisted:
@@ -513,7 +572,25 @@ class AppDatabase extends _$AppDatabase {
           weeklyCleanDays: Value(sameWeek ? settings.weeklyCleanDays : 0),
           weeklySleepNights: Value(sameWeek ? settings.weeklySleepNights : 0),
           weeklyClaimedMask: Value(sameWeek ? settings.weeklyClaimedMask : 0),
+          urgePointsProgress: Value(nextProgress),
+          lastUrgeRecordedAtEpochMs: Value(nowMs),
         ),
+      );
+
+      if (earnedFreePass) {
+        await into(breakPassLedger).insert(
+          BreakPassLedgerCompanion.insert(
+            delta: 1,
+            reason: 'Earned 1 Free 10m Break Pass (30 Urge Points)',
+          ),
+        );
+      }
+
+      return UrgeRecordResult(
+        awarded: true,
+        urgesToday: todayCount + 1,
+        urgeProgress: nextProgress,
+        earnedFreePass: earnedFreePass,
       );
     });
   }
@@ -576,24 +653,39 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  /// Completes a Pomodoro session: +2 Bonus Focus Min (max 30) & +10% Pookie HP heal (48m credit).
-  Future<void> completePomodoroSession({required String dateKey}) async {
-    await transaction(() async {
+  /// Maps Pomodoro duration (15/25/50m) to immediate global break minutes (3/5/10m).
+  static int pomodoroBreakMinutesForDuration(int durationMinutes) {
+    if (durationMinutes >= 50) return 10;
+    if (durationMinutes >= 25) return 5;
+    return 3;
+  }
+
+  /// Completes a Pomodoro session: immediate global break window (3/5/10m) & +10% Pookie HP heal (48m credit).
+  Future<int> completePomodoroSession({
+    required String dateKey,
+    DateTime? now,
+  }) async {
+    final currentTime = now ?? DateTime.now();
+    return transaction(() async {
       final settings = await getSettings();
-      final nextBonus = (settings.bonusFocusMinutes + 2)
-          .clamp(0, PetHealthCalculator.maxBonusMinutesBank);
+      final breakMinutes =
+          pomodoroBreakMinutesForDuration(settings.pomodoroDurationMinutes);
+      final breakEndsAtMs = currentTime
+          .add(Duration(minutes: breakMinutes))
+          .millisecondsSinceEpoch;
       final prevCuredAt =
           settings.lastCuredDateKey == dateKey ? settings.curedAtMinutes : 0;
       await updateSettings(
         AppSettingsCompanion(
           pomodoroEndsAtEpochMs: const Value(0),
+          pomodoroBreakEndsAtEpochMs: Value(breakEndsAtMs),
           pomodoroSessionsCompleted:
               Value(settings.pomodoroSessionsCompleted + 1),
-          bonusFocusMinutes: Value(nextBonus),
           lastCuredDateKey: Value(dateKey),
           curedAtMinutes: Value(prevCuredAt + 48),
         ),
       );
+      return breakMinutes;
     });
   }
 

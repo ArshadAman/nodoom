@@ -100,6 +100,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
       offsetsDateKey: dateKey,
       notificationGraceEnabled: settings.notificationGraceEnabled,
       pomodoroEndsAtMs: pomodoroEndsAtMs,
+      pomodoroBreakEndsAtMs: settings.pomodoroBreakEndsAtEpochMs,
     );
   }
 
@@ -115,7 +116,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
       final db = ref.read(appDatabaseProvider);
       final gateway = ref.read(focusGatewayProvider);
       final dateKey = ref.read(todayDateKeyProvider);
-      await db.completePomodoroSession(dateKey: dateKey);
+      final breakMins = await db.completePomodoroSession(dateKey: dateKey);
       await gateway.stopAmbientSound();
       if (settings.soundEffectsEnabled) {
         await gateway.playCalmSound('chime_complete');
@@ -126,8 +127,10 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
         HapticFeedback.heavyImpact();
         setState(() => _justCompleted = true);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Focus complete! +10% Pookie HP & +2m bonus'),
+          SnackBar(
+            content: Text(
+              'Focus complete! ${breakMins}m global break active + 10% Pookie HP',
+            ),
           ),
         );
       }
@@ -228,10 +231,21 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
     final PipMood mood;
     final String heading;
     final String subheading;
+    final globalBreakEndsAtMs = settings?.pomodoroBreakEndsAtEpochMs ?? 0;
+    final globalBreakActive = !isFocusActive && globalBreakEndsAtMs > nowMs;
+    final globalBreakRemSec =
+        globalBreakActive ? ((globalBreakEndsAtMs - nowMs) / 1000).ceil() : 0;
+
     if (isFocusActive) {
       mood = PipMood.thinking;
       heading = 'Studying together';
       subheading = 'Restricted apps stay locked until 00:00';
+    } else if (globalBreakActive) {
+      mood = PipMood.cheering;
+      heading = 'Break Unlocked!';
+      final mm = (globalBreakRemSec ~/ 60).toString().padLeft(2, '0');
+      final ss = (globalBreakRemSec % 60).toString().padLeft(2, '0');
+      subheading = '$mm:$ss left across all limited apps (use it or lose it)';
     } else if (_isBreakMode && _breakEndsAtMs > nowMs) {
       mood = PipMood.resting;
       heading = '5-min break';
@@ -239,11 +253,11 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
     } else if (_justCompleted) {
       mood = PipMood.cheering;
       heading = 'Session complete!';
-      subheading = '+10% Pookie HP · +2m bonus earned';
+      subheading = '+10% Pookie HP earned';
     } else {
       mood = PipMood.calm;
       heading = 'Focus Sanctuary';
-      subheading = 'Deep focus heals Pookie + earns +2m';
+      subheading = 'Complete a session to unlock an immediate app break + heal Pookie';
     }
 
     Widget buildControls({required bool compact}) {
@@ -258,7 +272,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
               children: [
                 for (final mins in _durations)
                   ChoiceChip(
-                    label: Text('$mins min'),
+                    label: Text(
+                      '$mins min · ${AppDatabase.pomodoroBreakMinutesForDuration(mins)}m break',
+                    ),
                     selected: _selectedMinutes == mins,
                     onSelected: (_) {
                       HapticFeedback.selectionClick();

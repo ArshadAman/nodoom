@@ -102,6 +102,11 @@ class AppSettings extends Table {
   IntColumn get pomodoroSessionsCompleted => integer().withDefault(const Constant(0))();
   BoolColumn get soundEffectsEnabled => boolean().withDefault(const Constant(true))();
   TextColumn get pomodoroSoundscape => text().withDefault(const Constant('rain'))();
+  IntColumn get pomodoroBreakEndsAtEpochMs =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get urgePointsProgress => integer().withDefault(const Constant(0))();
+  IntColumn get lastUrgeRecordedAtEpochMs =>
+      integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};

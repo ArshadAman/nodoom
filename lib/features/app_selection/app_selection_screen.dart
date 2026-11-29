@@ -33,7 +33,18 @@ class _AppSelectionScreenState extends ConsumerState<AppSelectionScreen> {
     super.dispose();
   }
 
-  void _toggleApp(String packageName) {
+  void _toggleApp(String packageName, {bool isLockedToday = false}) {
+    if (isLockedToday && _selectedPackages.contains(packageName)) {
+      HapticFeedback.heavyImpact();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Locked apps cannot be removed today. Use a Break Pass or Pomodoro break.',
+          ),
+        ),
+      );
+      return;
+    }
     HapticFeedback.selectionClick();
     setState(() {
       if (_selectedPackages.contains(packageName)) {
@@ -169,6 +180,21 @@ class _AppSelectionScreenState extends ConsumerState<AppSelectionScreen> {
                             final app = filtered[index];
                             final selected =
                                 _selectedPackages.contains(app.packageName);
+                            final restrictedApps =
+                                ref.watch(restrictedAppsStreamProvider).value ??
+                                    [];
+                            final todayUsage =
+                                ref.watch(todayUsageStreamProvider).value ?? [];
+                            final restrictedMatch = restrictedApps
+                                .where((r) => r.packageName == app.packageName)
+                                .firstOrNull;
+                            final usedToday = todayUsage
+                                    .where((u) => u.packageName == app.packageName)
+                                    .firstOrNull
+                                    ?.usedMinutes ??
+                                0;
+                            final isLockedToday = restrictedMatch != null &&
+                                usedToday >= restrictedMatch.dailyLimitMinutes;
                             return DoubleBezelCard(
                               outerRadius: 20,
                               padding: const EdgeInsets.symmetric(
@@ -176,7 +202,10 @@ class _AppSelectionScreenState extends ConsumerState<AppSelectionScreen> {
                                 vertical: 12,
                               ),
                               innerColor: selected ? c.primarySoft : c.surface,
-                              onTap: () => _toggleApp(app.packageName),
+                              onTap: () => _toggleApp(
+                                app.packageName,
+                                isLockedToday: isLockedToday,
+                              ),
                               child: Row(
                                 children: [
                                   AppIconAvatar(

@@ -44,6 +44,7 @@ abstract class FocusPlatformGateway {
     bool notificationGraceEnabled = true,
     bool isPipDead = false,
     int pomodoroEndsAtMs = 0,
+    int pomodoroBreakEndsAtMs = 0,
   });
   Future<void> startFocusMonitoring();
   Future<void> stopFocusMonitoring();
@@ -295,6 +296,7 @@ class AndroidFocusGateway implements FocusPlatformGateway {
     bool notificationGraceEnabled = true,
     bool isPipDead = false,
     int pomodoroEndsAtMs = 0,
+    int pomodoroBreakEndsAtMs = 0,
   }) async {
     try {
       await _channel.invokeMethod('syncFocusRules', {
@@ -307,6 +309,7 @@ class AndroidFocusGateway implements FocusPlatformGateway {
         'notificationGraceEnabled': notificationGraceEnabled,
         'isPipDead': isPipDead,
         'pomodoroEndsAtMs': pomodoroEndsAtMs,
+        'pomodoroBreakEndsAtMs': pomodoroBreakEndsAtMs,
       });
     } on MissingPluginException {
       // Ignore in widget tests.

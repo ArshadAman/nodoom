@@ -173,6 +173,7 @@ class MainActivity : FlutterActivity() {
                     val notifGrace = call.argument<Boolean>("notificationGraceEnabled") ?: true
                     val isPipDead = call.argument<Boolean>("isPipDead") ?: false
                     val pomodoroEndsAtMs = call.argument<Number>("pomodoroEndsAtMs")?.toLong() ?: 0L
+                    val pomodoroBreakEndsAtMs = call.argument<Number>("pomodoroBreakEndsAtMs")?.toLong() ?: 0L
                     FocusRulesStore.syncRules(
                         applicationContext,
                         restrictedLimits = rawLimits,
@@ -184,6 +185,7 @@ class MainActivity : FlutterActivity() {
                         notificationGraceEnabled = notifGrace,
                         isPipDead = isPipDead,
                         pomodoroEndsAtMs = pomodoroEndsAtMs,
+                        pomodoroBreakEndsAtMs = pomodoroBreakEndsAtMs,
                     )
                     if (FocusMonitorService.isRunning) {
                         FocusMonitorService.start(applicationContext)

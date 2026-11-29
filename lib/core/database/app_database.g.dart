@@ -2091,6 +2091,41 @@ class $AppSettingsTable extends AppSettings
         requiredDuringInsert: false,
         defaultValue: const Constant('rain'),
       );
+  static const VerificationMeta _pomodoroBreakEndsAtEpochMsMeta =
+      const VerificationMeta('pomodoroBreakEndsAtEpochMs');
+  @override
+  late final GeneratedColumn<int> pomodoroBreakEndsAtEpochMs =
+      GeneratedColumn<int>(
+        'pomodoro_break_ends_at_epoch_ms',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _urgePointsProgressMeta =
+      const VerificationMeta('urgePointsProgress');
+  @override
+  late final GeneratedColumn<int> urgePointsProgress = GeneratedColumn<int>(
+    'urge_points_progress',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastUrgeRecordedAtEpochMsMeta =
+      const VerificationMeta('lastUrgeRecordedAtEpochMs');
+  @override
+  late final GeneratedColumn<int> lastUrgeRecordedAtEpochMs =
+      GeneratedColumn<int>(
+        'last_urge_recorded_at_epoch_ms',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2139,6 +2174,9 @@ class $AppSettingsTable extends AppSettings
     pomodoroSessionsCompleted,
     soundEffectsEnabled,
     pomodoroSoundscape,
+    pomodoroBreakEndsAtEpochMs,
+    urgePointsProgress,
+    lastUrgeRecordedAtEpochMs,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2554,6 +2592,33 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('pomodoro_break_ends_at_epoch_ms')) {
+      context.handle(
+        _pomodoroBreakEndsAtEpochMsMeta,
+        pomodoroBreakEndsAtEpochMs.isAcceptableOrUnknown(
+          data['pomodoro_break_ends_at_epoch_ms']!,
+          _pomodoroBreakEndsAtEpochMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('urge_points_progress')) {
+      context.handle(
+        _urgePointsProgressMeta,
+        urgePointsProgress.isAcceptableOrUnknown(
+          data['urge_points_progress']!,
+          _urgePointsProgressMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_urge_recorded_at_epoch_ms')) {
+      context.handle(
+        _lastUrgeRecordedAtEpochMsMeta,
+        lastUrgeRecordedAtEpochMs.isAcceptableOrUnknown(
+          data['last_urge_recorded_at_epoch_ms']!,
+          _lastUrgeRecordedAtEpochMsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2747,6 +2812,18 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}pomodoro_soundscape'],
       )!,
+      pomodoroBreakEndsAtEpochMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pomodoro_break_ends_at_epoch_ms'],
+      )!,
+      urgePointsProgress: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}urge_points_progress'],
+      )!,
+      lastUrgeRecordedAtEpochMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_urge_recorded_at_epoch_ms'],
+      )!,
     );
   }
 
@@ -2803,6 +2880,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   final int pomodoroSessionsCompleted;
   final bool soundEffectsEnabled;
   final String pomodoroSoundscape;
+  final int pomodoroBreakEndsAtEpochMs;
+  final int urgePointsProgress;
+  final int lastUrgeRecordedAtEpochMs;
   const AppSetting({
     required this.id,
     required this.onboardingCompleted,
@@ -2850,6 +2930,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     required this.pomodoroSessionsCompleted,
     required this.soundEffectsEnabled,
     required this.pomodoroSoundscape,
+    required this.pomodoroBreakEndsAtEpochMs,
+    required this.urgePointsProgress,
+    required this.lastUrgeRecordedAtEpochMs,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2922,6 +3005,13 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     );
     map['sound_effects_enabled'] = Variable<bool>(soundEffectsEnabled);
     map['pomodoro_soundscape'] = Variable<String>(pomodoroSoundscape);
+    map['pomodoro_break_ends_at_epoch_ms'] = Variable<int>(
+      pomodoroBreakEndsAtEpochMs,
+    );
+    map['urge_points_progress'] = Variable<int>(urgePointsProgress);
+    map['last_urge_recorded_at_epoch_ms'] = Variable<int>(
+      lastUrgeRecordedAtEpochMs,
+    );
     return map;
   }
 
@@ -2988,6 +3078,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       pomodoroSessionsCompleted: Value(pomodoroSessionsCompleted),
       soundEffectsEnabled: Value(soundEffectsEnabled),
       pomodoroSoundscape: Value(pomodoroSoundscape),
+      pomodoroBreakEndsAtEpochMs: Value(pomodoroBreakEndsAtEpochMs),
+      urgePointsProgress: Value(urgePointsProgress),
+      lastUrgeRecordedAtEpochMs: Value(lastUrgeRecordedAtEpochMs),
     );
   }
 
@@ -3083,6 +3176,13 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       pomodoroSoundscape: serializer.fromJson<String>(
         json['pomodoroSoundscape'],
       ),
+      pomodoroBreakEndsAtEpochMs: serializer.fromJson<int>(
+        json['pomodoroBreakEndsAtEpochMs'],
+      ),
+      urgePointsProgress: serializer.fromJson<int>(json['urgePointsProgress']),
+      lastUrgeRecordedAtEpochMs: serializer.fromJson<int>(
+        json['lastUrgeRecordedAtEpochMs'],
+      ),
     );
   }
   @override
@@ -3153,6 +3253,13 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       ),
       'soundEffectsEnabled': serializer.toJson<bool>(soundEffectsEnabled),
       'pomodoroSoundscape': serializer.toJson<String>(pomodoroSoundscape),
+      'pomodoroBreakEndsAtEpochMs': serializer.toJson<int>(
+        pomodoroBreakEndsAtEpochMs,
+      ),
+      'urgePointsProgress': serializer.toJson<int>(urgePointsProgress),
+      'lastUrgeRecordedAtEpochMs': serializer.toJson<int>(
+        lastUrgeRecordedAtEpochMs,
+      ),
     };
   }
 
@@ -3203,6 +3310,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     int? pomodoroSessionsCompleted,
     bool? soundEffectsEnabled,
     String? pomodoroSoundscape,
+    int? pomodoroBreakEndsAtEpochMs,
+    int? urgePointsProgress,
+    int? lastUrgeRecordedAtEpochMs,
   }) => AppSetting(
     id: id ?? this.id,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -3272,6 +3382,11 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
         pomodoroSessionsCompleted ?? this.pomodoroSessionsCompleted,
     soundEffectsEnabled: soundEffectsEnabled ?? this.soundEffectsEnabled,
     pomodoroSoundscape: pomodoroSoundscape ?? this.pomodoroSoundscape,
+    pomodoroBreakEndsAtEpochMs:
+        pomodoroBreakEndsAtEpochMs ?? this.pomodoroBreakEndsAtEpochMs,
+    urgePointsProgress: urgePointsProgress ?? this.urgePointsProgress,
+    lastUrgeRecordedAtEpochMs:
+        lastUrgeRecordedAtEpochMs ?? this.lastUrgeRecordedAtEpochMs,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
@@ -3411,6 +3526,15 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       pomodoroSoundscape: data.pomodoroSoundscape.present
           ? data.pomodoroSoundscape.value
           : this.pomodoroSoundscape,
+      pomodoroBreakEndsAtEpochMs: data.pomodoroBreakEndsAtEpochMs.present
+          ? data.pomodoroBreakEndsAtEpochMs.value
+          : this.pomodoroBreakEndsAtEpochMs,
+      urgePointsProgress: data.urgePointsProgress.present
+          ? data.urgePointsProgress.value
+          : this.urgePointsProgress,
+      lastUrgeRecordedAtEpochMs: data.lastUrgeRecordedAtEpochMs.present
+          ? data.lastUrgeRecordedAtEpochMs.value
+          : this.lastUrgeRecordedAtEpochMs,
     );
   }
 
@@ -3462,7 +3586,10 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ..write('pomodoroDurationMinutes: $pomodoroDurationMinutes, ')
           ..write('pomodoroSessionsCompleted: $pomodoroSessionsCompleted, ')
           ..write('soundEffectsEnabled: $soundEffectsEnabled, ')
-          ..write('pomodoroSoundscape: $pomodoroSoundscape')
+          ..write('pomodoroSoundscape: $pomodoroSoundscape, ')
+          ..write('pomodoroBreakEndsAtEpochMs: $pomodoroBreakEndsAtEpochMs, ')
+          ..write('urgePointsProgress: $urgePointsProgress, ')
+          ..write('lastUrgeRecordedAtEpochMs: $lastUrgeRecordedAtEpochMs')
           ..write(')'))
         .toString();
   }
@@ -3515,6 +3642,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     pomodoroSessionsCompleted,
     soundEffectsEnabled,
     pomodoroSoundscape,
+    pomodoroBreakEndsAtEpochMs,
+    urgePointsProgress,
+    lastUrgeRecordedAtEpochMs,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -3565,7 +3695,10 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           other.pomodoroDurationMinutes == this.pomodoroDurationMinutes &&
           other.pomodoroSessionsCompleted == this.pomodoroSessionsCompleted &&
           other.soundEffectsEnabled == this.soundEffectsEnabled &&
-          other.pomodoroSoundscape == this.pomodoroSoundscape);
+          other.pomodoroSoundscape == this.pomodoroSoundscape &&
+          other.pomodoroBreakEndsAtEpochMs == this.pomodoroBreakEndsAtEpochMs &&
+          other.urgePointsProgress == this.urgePointsProgress &&
+          other.lastUrgeRecordedAtEpochMs == this.lastUrgeRecordedAtEpochMs);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
@@ -3615,6 +3748,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<int> pomodoroSessionsCompleted;
   final Value<bool> soundEffectsEnabled;
   final Value<String> pomodoroSoundscape;
+  final Value<int> pomodoroBreakEndsAtEpochMs;
+  final Value<int> urgePointsProgress;
+  final Value<int> lastUrgeRecordedAtEpochMs;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
@@ -3662,6 +3798,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.pomodoroSessionsCompleted = const Value.absent(),
     this.soundEffectsEnabled = const Value.absent(),
     this.pomodoroSoundscape = const Value.absent(),
+    this.pomodoroBreakEndsAtEpochMs = const Value.absent(),
+    this.urgePointsProgress = const Value.absent(),
+    this.lastUrgeRecordedAtEpochMs = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -3710,6 +3849,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.pomodoroSessionsCompleted = const Value.absent(),
     this.soundEffectsEnabled = const Value.absent(),
     this.pomodoroSoundscape = const Value.absent(),
+    this.pomodoroBreakEndsAtEpochMs = const Value.absent(),
+    this.urgePointsProgress = const Value.absent(),
+    this.lastUrgeRecordedAtEpochMs = const Value.absent(),
   });
   static Insertable<AppSetting> custom({
     Expression<int>? id,
@@ -3758,6 +3900,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Expression<int>? pomodoroSessionsCompleted,
     Expression<bool>? soundEffectsEnabled,
     Expression<String>? pomodoroSoundscape,
+    Expression<int>? pomodoroBreakEndsAtEpochMs,
+    Expression<int>? urgePointsProgress,
+    Expression<int>? lastUrgeRecordedAtEpochMs,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3830,6 +3975,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       if (soundEffectsEnabled != null)
         'sound_effects_enabled': soundEffectsEnabled,
       if (pomodoroSoundscape != null) 'pomodoro_soundscape': pomodoroSoundscape,
+      if (pomodoroBreakEndsAtEpochMs != null)
+        'pomodoro_break_ends_at_epoch_ms': pomodoroBreakEndsAtEpochMs,
+      if (urgePointsProgress != null)
+        'urge_points_progress': urgePointsProgress,
+      if (lastUrgeRecordedAtEpochMs != null)
+        'last_urge_recorded_at_epoch_ms': lastUrgeRecordedAtEpochMs,
     });
   }
 
@@ -3880,6 +4031,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<int>? pomodoroSessionsCompleted,
     Value<bool>? soundEffectsEnabled,
     Value<String>? pomodoroSoundscape,
+    Value<int>? pomodoroBreakEndsAtEpochMs,
+    Value<int>? urgePointsProgress,
+    Value<int>? lastUrgeRecordedAtEpochMs,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -3939,6 +4093,11 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
           pomodoroSessionsCompleted ?? this.pomodoroSessionsCompleted,
       soundEffectsEnabled: soundEffectsEnabled ?? this.soundEffectsEnabled,
       pomodoroSoundscape: pomodoroSoundscape ?? this.pomodoroSoundscape,
+      pomodoroBreakEndsAtEpochMs:
+          pomodoroBreakEndsAtEpochMs ?? this.pomodoroBreakEndsAtEpochMs,
+      urgePointsProgress: urgePointsProgress ?? this.urgePointsProgress,
+      lastUrgeRecordedAtEpochMs:
+          lastUrgeRecordedAtEpochMs ?? this.lastUrgeRecordedAtEpochMs,
     );
   }
 
@@ -4109,6 +4268,19 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (pomodoroSoundscape.present) {
       map['pomodoro_soundscape'] = Variable<String>(pomodoroSoundscape.value);
     }
+    if (pomodoroBreakEndsAtEpochMs.present) {
+      map['pomodoro_break_ends_at_epoch_ms'] = Variable<int>(
+        pomodoroBreakEndsAtEpochMs.value,
+      );
+    }
+    if (urgePointsProgress.present) {
+      map['urge_points_progress'] = Variable<int>(urgePointsProgress.value);
+    }
+    if (lastUrgeRecordedAtEpochMs.present) {
+      map['last_urge_recorded_at_epoch_ms'] = Variable<int>(
+        lastUrgeRecordedAtEpochMs.value,
+      );
+    }
     return map;
   }
 
@@ -4160,7 +4332,10 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
           ..write('pomodoroDurationMinutes: $pomodoroDurationMinutes, ')
           ..write('pomodoroSessionsCompleted: $pomodoroSessionsCompleted, ')
           ..write('soundEffectsEnabled: $soundEffectsEnabled, ')
-          ..write('pomodoroSoundscape: $pomodoroSoundscape')
+          ..write('pomodoroSoundscape: $pomodoroSoundscape, ')
+          ..write('pomodoroBreakEndsAtEpochMs: $pomodoroBreakEndsAtEpochMs, ')
+          ..write('urgePointsProgress: $urgePointsProgress, ')
+          ..write('lastUrgeRecordedAtEpochMs: $lastUrgeRecordedAtEpochMs')
           ..write(')'))
         .toString();
   }
@@ -5134,6 +5309,9 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int> pomodoroSessionsCompleted,
       Value<bool> soundEffectsEnabled,
       Value<String> pomodoroSoundscape,
+      Value<int> pomodoroBreakEndsAtEpochMs,
+      Value<int> urgePointsProgress,
+      Value<int> lastUrgeRecordedAtEpochMs,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -5183,6 +5361,9 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<int> pomodoroSessionsCompleted,
       Value<bool> soundEffectsEnabled,
       Value<String> pomodoroSoundscape,
+      Value<int> pomodoroBreakEndsAtEpochMs,
+      Value<int> urgePointsProgress,
+      Value<int> lastUrgeRecordedAtEpochMs,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -5421,6 +5602,21 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get pomodoroSoundscape => $composableBuilder(
     column: $table.pomodoroSoundscape,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pomodoroBreakEndsAtEpochMs => $composableBuilder(
+    column: $table.pomodoroBreakEndsAtEpochMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get urgePointsProgress => $composableBuilder(
+    column: $table.urgePointsProgress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastUrgeRecordedAtEpochMs => $composableBuilder(
+    column: $table.lastUrgeRecordedAtEpochMs,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5663,6 +5859,21 @@ class $$AppSettingsTableOrderingComposer
     column: $table.pomodoroSoundscape,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get pomodoroBreakEndsAtEpochMs => $composableBuilder(
+    column: $table.pomodoroBreakEndsAtEpochMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get urgePointsProgress => $composableBuilder(
+    column: $table.urgePointsProgress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastUrgeRecordedAtEpochMs => $composableBuilder(
+    column: $table.lastUrgeRecordedAtEpochMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -5901,6 +6112,21 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.pomodoroSoundscape,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get pomodoroBreakEndsAtEpochMs => $composableBuilder(
+    column: $table.pomodoroBreakEndsAtEpochMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get urgePointsProgress => $composableBuilder(
+    column: $table.urgePointsProgress,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastUrgeRecordedAtEpochMs => $composableBuilder(
+    column: $table.lastUrgeRecordedAtEpochMs,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -5980,6 +6206,9 @@ class $$AppSettingsTableTableManager
                 Value<int> pomodoroSessionsCompleted = const Value.absent(),
                 Value<bool> soundEffectsEnabled = const Value.absent(),
                 Value<String> pomodoroSoundscape = const Value.absent(),
+                Value<int> pomodoroBreakEndsAtEpochMs = const Value.absent(),
+                Value<int> urgePointsProgress = const Value.absent(),
+                Value<int> lastUrgeRecordedAtEpochMs = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 onboardingCompleted: onboardingCompleted,
@@ -6027,6 +6256,9 @@ class $$AppSettingsTableTableManager
                 pomodoroSessionsCompleted: pomodoroSessionsCompleted,
                 soundEffectsEnabled: soundEffectsEnabled,
                 pomodoroSoundscape: pomodoroSoundscape,
+                pomodoroBreakEndsAtEpochMs: pomodoroBreakEndsAtEpochMs,
+                urgePointsProgress: urgePointsProgress,
+                lastUrgeRecordedAtEpochMs: lastUrgeRecordedAtEpochMs,
               ),
           createCompanionCallback:
               ({
@@ -6076,6 +6308,9 @@ class $$AppSettingsTableTableManager
                 Value<int> pomodoroSessionsCompleted = const Value.absent(),
                 Value<bool> soundEffectsEnabled = const Value.absent(),
                 Value<String> pomodoroSoundscape = const Value.absent(),
+                Value<int> pomodoroBreakEndsAtEpochMs = const Value.absent(),
+                Value<int> urgePointsProgress = const Value.absent(),
+                Value<int> lastUrgeRecordedAtEpochMs = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 onboardingCompleted: onboardingCompleted,
@@ -6123,6 +6358,9 @@ class $$AppSettingsTableTableManager
                 pomodoroSessionsCompleted: pomodoroSessionsCompleted,
                 soundEffectsEnabled: soundEffectsEnabled,
                 pomodoroSoundscape: pomodoroSoundscape,
+                pomodoroBreakEndsAtEpochMs: pomodoroBreakEndsAtEpochMs,
+                urgePointsProgress: urgePointsProgress,
+                lastUrgeRecordedAtEpochMs: lastUrgeRecordedAtEpochMs,
               ),
           withReferenceMapper: (p0) => p0
               .map(

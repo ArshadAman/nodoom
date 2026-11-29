@@ -49,18 +49,18 @@ const WALKTHROUGH_STEPS: {
   },
   {
     step: "03",
-    title: "Calm Focus Lock stops mindless launches",
-    body: "When your daily budget runs out, opening a distracting app directly meets a calm, gentle Focus Lock screen instead of an infinite feed.",
+    title: "Tamper-proof Focus Lock & Urge Points",
+    body: "Once an app hits its limit, you can't raise the limit or remove it today. Resist the urge to earn up to 5 Urge Points/day—collect 30 Urge Points to unlock 1 Free 10-min Break Pass.",
     mood: "shielded",
-    badge: "Package-only detection",
+    badge: "30 Urge Points = Free Pass",
     icon: <Lock className="h-5 w-5" />,
   },
   {
     step: "04",
-    title: "Grow Pookie with Pomodoro & Daily Quests",
-    body: "Finish focus timers, protect your evening sleep schedule, and watch Pookie evolve from Baby to Elder right on your home screen widget.",
+    title: "Immediate Pomodoro Break Windows",
+    body: "Finish a 15m, 25m, or 50m Pomodoro to heal +10% Pookie HP and immediately unlock a shared 3m, 5m, or 10m break across all limited apps. Use it right away or let it expire.",
     mood: "dancing",
-    badge: "Gamified Focus Loop",
+    badge: "15m→3m · 25m→5m · 50m→10m",
     icon: <Sparkles className="h-5 w-5" />,
   },
 ];
@@ -340,10 +340,10 @@ export default function HomePage() {
                 </div>
                 <ul className="space-y-3 text-sm text-[var(--text-secondary)]">
                   {[
-                    "Unlimited app limits & Focus Lock",
+                    "Unlimited app limits & tamper-proof Focus Lock",
                     "5-Min Notification Reply Grace",
-                    "Pookie companion, Daily Quests & Home Widget",
-                    "Pomodoro focus timer & Weekly Report",
+                    "Pomodoro immediate breaks (3m / 5m / 10m) & +10% Pookie HP",
+                    "Earn Free 10m Break Passes every 30 Urge Points (max 5/day)",
                   ].map((feat) => (
                     <li key={feat} className="flex items-center gap-2.5">
                       <Check className="h-4 w-4 shrink-0 text-[var(--primary)]" />

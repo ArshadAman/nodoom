@@ -19,9 +19,13 @@ data class RulesSnapshot(
     val unlockKinds: Map<String, String> = emptyMap(),
     val isPipDead: Boolean = false,
     val pomodoroEndsAtMs: Long = 0L,
+    val pomodoroBreakEndsAtMs: Long = 0L,
 ) {
     fun isPomodoroActive(nowMs: Long = System.currentTimeMillis()): Boolean =
         pomodoroEndsAtMs > nowMs
+
+    fun isPomodoroBreakActive(nowMs: Long = System.currentTimeMillis()): Boolean =
+        pomodoroBreakEndsAtMs > nowMs && !isPomodoroActive(nowMs)
 
     fun isNotificationGrace(packageName: String): Boolean =
         unlockKinds[packageName] == "notif_grace"
@@ -35,6 +39,7 @@ data class RulesSnapshot(
             SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
     }
     fun isEffectivelyPaused(nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (isPomodoroBreakActive(nowMs)) return true
         if (!focusLockPaused) return false
         return pausedUntilEpochMs <= 0L || nowMs < pausedUntilEpochMs
     }
@@ -77,6 +82,7 @@ object FocusRulesStore {
     private const val KEY_UNLOCK_KINDS_JSON = "unlock_kinds_json"
     private const val KEY_PIP_DEAD = "is_pip_dead"
     private const val KEY_POMODORO_ENDS = "pomodoro_ends_at_ms"
+    private const val KEY_POMODORO_BREAK_ENDS = "pomodoro_break_ends_at_ms"
 
     @Volatile
     private var cachedSnapshot: RulesSnapshot? = null
@@ -127,6 +133,7 @@ object FocusRulesStore {
         notificationGraceEnabled: Boolean = true,
         isPipDead: Boolean = false,
         pomodoroEndsAtMs: Long = 0L,
+        pomodoroBreakEndsAtMs: Long = 0L,
     ) {
         synchronized(this) {
             val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -150,6 +157,7 @@ object FocusRulesStore {
                 .putBoolean(KEY_NOTIF_GRACE, notificationGraceEnabled)
                 .putBoolean(KEY_PIP_DEAD, isPipDead)
                 .putLong(KEY_POMODORO_ENDS, pomodoroEndsAtMs)
+                .putLong(KEY_POMODORO_BREAK_ENDS, pomodoroBreakEndsAtMs)
                 .apply()
 
             cachedSnapshot = loadFromPrefs(context.applicationContext)
@@ -270,6 +278,7 @@ object FocusRulesStore {
             unlockKinds = parseStringMap(prefs.getString(KEY_UNLOCK_KINDS_JSON, null)),
             isPipDead = prefs.getBoolean(KEY_PIP_DEAD, false),
             pomodoroEndsAtMs = prefs.getLong(KEY_POMODORO_ENDS, 0L),
+            pomodoroBreakEndsAtMs = prefs.getLong(KEY_POMODORO_BREAK_ENDS, 0L),
         )
     }
 

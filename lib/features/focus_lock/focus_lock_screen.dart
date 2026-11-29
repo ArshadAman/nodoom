@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../core/database/app_database.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -85,7 +86,13 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
     final apps = ref.watch(restrictedAppsStreamProvider).value ?? [];
     final usageList = ref.watch(todayUsageStreamProvider).value ?? [];
     final settings = ref.watch(settingsStreamProvider).value;
-    final bonusMinutes = settings?.bonusFocusMinutes ?? 0;
+    final todayKey = ref.watch(todayDateKeyProvider);
+    final urgesToday = settings?.urgesResistedDateKey == todayKey
+        ? (settings?.urgesResistedToday ?? 0)
+        : 0;
+    final urgeProgress = settings?.urgePointsProgress ?? 0;
+    final breakPassBalance =
+        ref.watch(breakPassBalanceStreamProvider).value ?? 0;
 
     final app = apps.where((a) => a.packageName == widget.packageName).firstOrNull;
     final appName = app?.appName ?? widget.packageName;
@@ -157,49 +164,66 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
                 // DECISION 1 (Primary): Resist & Leave
                 StaggeredEntrance(
                   index: 4,
-                  child: TactileButton(
-                    label: 'Resist & Leave (+1 Urge)',
-                    variant: TactileButtonVariant.primary,
-                    icon: Icons.shield_outlined,
-                    onPressed: () async {
-                      HapticFeedback.lightImpact();
-                      if (settings?.soundEffectsEnabled ?? true) {
-                        await gateway.playCalmSound('chime_resist');
-                      }
-                      await db.recordUrgeResisted();
-                      await gateway.goToDeviceHome();
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Urge resisted! Pookie cheers you on.'),
-                        ),
-                      );
-                      context.go('/dashboard');
-                    },
+                  child: Column(
+                    children: [
+                      TactileButton(
+                        label: urgesToday >= AppDatabase.maxUrgesPerDay
+                            ? 'Resist & Leave (5/5 today)'
+                            : 'Resist & Leave (+1 Urge · $urgesToday/5)',
+                        variant: TactileButtonVariant.primary,
+                        icon: Icons.shield_outlined,
+                        onPressed: () async {
+                          HapticFeedback.lightImpact();
+                          if (settings?.soundEffectsEnabled ?? true) {
+                            await gateway.playCalmSound('chime_resist');
+                          }
+                          final res = await db.recordUrgeResisted();
+                          await gateway.goToDeviceHome();
+                          if (!context.mounted) return;
+                          final msg = res.earnedFreePass
+                              ? '30 Urge Points! Earned 1 Free 10m Break Pass!'
+                              : res.awarded
+                                  ? 'Urge resisted! (${res.urgeProgress}/30 → Free 10m Pass)'
+                                  : res.reason == 'daily_cap'
+                                      ? 'Daily Urge cap (5/5) reached—great restraint!'
+                                      : 'Wait 60s between urges to earn another point.';
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(msg)),
+                          );
+                          context.go('/dashboard');
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Urge Points: $urgeProgress / 30 toward 1 Free 10m Pass',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: c.textMuted,
+                            ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),
 
-                // DECISION 2 (Secondary): Use Free Bonus Min OR Single Pass
-                if (bonusMinutes > 0)
+                // DECISION 2 (Secondary): Use Earned/Purchased Break Pass OR Pay to Unlock
+                if (breakPassBalance > 0)
                   StaggeredEntrance(
                     index: 5,
                     child: TactileButton(
                       label:
-                          'Unlock ${bonusMinutes >= 5 ? 5 : bonusMinutes}m Free ($bonusMinutes min banked)',
+                          'Use 1 Break Pass · 10m ($breakPassBalance left)',
                       variant: TactileButtonVariant.secondary,
-                      icon: Icons.stars_rounded,
+                      icon: Icons.confirmation_number_outlined,
                       onPressed: () async {
                         HapticFeedback.mediumImpact();
-                        final unlockMins = bonusMinutes >= 5 ? 5 : bonusMinutes;
-                        final ok = await db.consumeBonusFocusMinutes(
+                        final ok = await db.consumeBreakPassForApp(
                           packageName: widget.packageName,
-                          minutes: unlockMins,
+                          durationMinutes: 10,
                         );
                         if (!ok) return;
                         await gateway.unlockAppForDuration(
                           widget.packageName,
-                          unlockMins,
+                          10,
                         );
                         if (!context.mounted) return;
                         context.go('/dashboard');

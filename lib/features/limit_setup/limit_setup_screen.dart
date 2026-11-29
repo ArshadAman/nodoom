@@ -116,6 +116,10 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
     final c = context.colors;
     final appsAsync = ref.watch(restrictedAppsStreamProvider);
     final settingsAsync = ref.watch(settingsStreamProvider);
+    final todayUsage = ref.watch(todayUsageStreamProvider).value ?? [];
+    final usageByPkg = {
+      for (final u in todayUsage) u.packageName: u.usedMinutes,
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -145,6 +149,8 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
                         final limit =
                             _limits[app.packageName] ?? app.dailyLimitMinutes;
                         final isCustom = !_limitPresets.contains(limit);
+                        final usedToday = usageByPkg[app.packageName] ?? 0;
+                        final isLockedToday = usedToday >= app.dailyLimitMinutes;
 
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 14),
@@ -162,11 +168,28 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
-                                      child: Text(
-                                        app.appName,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium,
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            app.appName,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium,
+                                          ),
+                                          if (isLockedToday)
+                                            Text(
+                                              'Locked today (${usedToday}m / ${app.dailyLimitMinutes}m) · Use Break Pass or Pomodoro',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color: c.terracotta,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                            ),
+                                        ],
                                       ),
                                     ),
                                     Text(
@@ -174,7 +197,9 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
                                       style: AppTypography.metric(
                                         context,
                                         size: 16,
-                                        color: c.primary,
+                                        color: isLockedToday
+                                            ? c.terracotta
+                                            : c.primary,
                                       ),
                                     ),
                                   ],
@@ -196,12 +221,14 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
                                               ? c.primary
                                               : c.textSecondary,
                                         ),
-                                        onSelected: (_) {
-                                          HapticFeedback.selectionClick();
-                                          setState(() =>
-                                              _limits[app.packageName] =
-                                                  preset);
-                                        },
+                                        onSelected: isLockedToday
+                                            ? null
+                                            : (_) {
+                                                HapticFeedback.selectionClick();
+                                                setState(() =>
+                                                    _limits[app.packageName] =
+                                                        preset);
+                                              },
                                       );
                                     }),
                                     ChoiceChip(
@@ -215,10 +242,12 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
                                             ? c.primary
                                             : c.textSecondary,
                                       ),
-                                      onSelected: (_) => _pickCustomLimit(
-                                        app.packageName,
-                                        limit,
-                                      ),
+                                      onSelected: isLockedToday
+                                          ? null
+                                          : (_) => _pickCustomLimit(
+                                                app.packageName,
+                                                limit,
+                                              ),
                                     ),
                                   ],
                                 ),
