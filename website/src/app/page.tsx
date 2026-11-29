@@ -103,7 +103,7 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-4 pt-1">
                 <a
                   href={SITE_CONFIG.apkDownloadPath}
-                  download="no-doom-v1.0.0.apk"
+                  download="no-doom-v1.0.1.apk"
                   className="tactile-btn tactile-btn-primary inline-flex min-h-[52px] items-center gap-3 rounded-2xl px-6 py-3.5 text-base font-extrabold"
                 >
                   <Download className="h-5 w-5" />
