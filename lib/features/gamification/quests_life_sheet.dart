@@ -180,67 +180,78 @@ class _QuestsLifeSheet extends ConsumerWidget {
                 const SizedBox(height: 10),
               ],
               const SizedBox(height: AppSpacing.md),
-              Text(
-                'Life Map & Pookie Village',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 10),
               DoubleBezelCard(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < chapters.length; i++) ...[
-                      Row(
-                        children: [
-                          Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              color: streakDays >= chapters[i].days
-                                  ? c.primarySoft
-                                  : c.surfaceElevated,
-                              borderRadius: BorderRadius.circular(10),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                child: Theme(
+                  data: Theme.of(context).copyWith(
+                    dividerColor: Colors.transparent,
+                  ),
+                  child: ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    childrenPadding: const EdgeInsets.only(bottom: 10),
+                    initiallyExpanded: false,
+                    title: Text(
+                      'Life Map & Pookie Village',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    subtitle: Text(
+                      '${chapters.where((ch) => streakDays >= ch.days).length}/${chapters.length} milestones unlocked · Tap to expand',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    children: [
+                      for (var i = 0; i < chapters.length; i++) ...[
+                        Row(
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: streakDays >= chapters[i].days
+                                    ? c.primarySoft
+                                    : c.surfaceElevated,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                chapters[i].icon,
+                                size: 18,
+                                color: streakDays >= chapters[i].days
+                                    ? c.primary
+                                    : c.textMuted,
+                              ),
                             ),
-                            child: Icon(
-                              chapters[i].icon,
-                              size: 18,
-                              color: streakDays >= chapters[i].days
-                                  ? c.primary
-                                  : c.textMuted,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                chapters[i].label,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(
+                                      color: streakDays >= chapters[i].days
+                                          ? c.textPrimary
+                                          : c.textMuted,
+                                    ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              chapters[i].label,
+                            Text(
+                              streakDays >= chapters[i].days
+                                  ? 'Unlocked'
+                                  : 'Day ${chapters[i].days}',
                               style: Theme.of(context)
                                   .textTheme
-                                  .titleSmall
+                                  .labelMedium
                                   ?.copyWith(
                                     color: streakDays >= chapters[i].days
-                                        ? c.textPrimary
+                                        ? c.primary
                                         : c.textMuted,
                                   ),
                             ),
-                          ),
-                          Text(
-                            streakDays >= chapters[i].days
-                                ? 'Unlocked'
-                                : 'Day ${chapters[i].days}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelMedium
-                                ?.copyWith(
-                                  color: streakDays >= chapters[i].days
-                                      ? c.primary
-                                      : c.textMuted,
-                                ),
-                          ),
-                        ],
-                      ),
-                      if (i < chapters.length - 1) const SizedBox(height: 10),
+                          ],
+                        ),
+                        if (i < chapters.length - 1) const SizedBox(height: 10),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),

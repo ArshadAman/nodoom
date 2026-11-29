@@ -82,6 +82,7 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
         ? (settings?.urgesResistedToday ?? 0)
         : 0;
     final urgeProgress = settings?.urgePointsProgress ?? 0;
+    final bonusMinutes = settings?.bonusFocusMinutes ?? 0;
     final breakPassBalance =
         ref.watch(breakPassBalanceStreamProvider).value ?? 0;
 
@@ -295,7 +296,34 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // DECISION 2 (Secondary): Use Earned/Purchased Break Pass OR Pay to Unlock
+                // DECISION 2 (Secondary): Use Earned Quest Bonus, Break Pass, OR Pay to Unlock
+                if (bonusMinutes > 0) ...[
+                  StaggeredEntrance(
+                    index: 5,
+                    child: TactileButton(
+                      label:
+                          'Use Quest Bonus · ${bonusMinutes >= 5 ? 5 : bonusMinutes}m ($bonusMinutes min left)',
+                      variant: TactileButtonVariant.secondary,
+                      icon: Icons.stars_rounded,
+                      onPressed: () async {
+                        HapticFeedback.mediumImpact();
+                        final unlockMins = bonusMinutes >= 5 ? 5 : bonusMinutes;
+                        final ok = await db.consumeBonusFocusMinutes(
+                          packageName: widget.packageName,
+                          minutes: unlockMins,
+                        );
+                        if (!ok) return;
+                        await gateway.unlockAppForDuration(
+                          widget.packageName,
+                          unlockMins,
+                        );
+                        if (!context.mounted) return;
+                        context.go('/dashboard');
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 if (breakPassBalance > 0)
                   StaggeredEntrance(
                     index: 5,
@@ -320,7 +348,7 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
                       },
                     ),
                   )
-                else
+                else if (bonusMinutes == 0)
                   StaggeredEntrance(
                     index: 5,
                     child: Column(
