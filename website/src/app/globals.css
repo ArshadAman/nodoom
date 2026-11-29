@@ -6,7 +6,7 @@
   --surface: #FFFFFF;
   --surface-elevated: #F3EFE6;
   --outer-bezel: #EBE5D8;
-  --hairline: #E0D9C9;
+  --hairline: #E2DAC9;
   --text-primary: #17261F;
   --text-secondary: #42544B;
   --text-muted: #6B7D74;
@@ -25,10 +25,10 @@
 
 [data-theme="dark"] {
   --bg: #0B1310;
-  --surface: #172720;
-  --surface-elevated: #20342B;
+  --surface: #13211B;
+  --surface-elevated: #1A2C24;
   --outer-bezel: #111D18;
-  --hairline: #2D453B;
+  --hairline: #283D34;
   --text-primary: #F4F7F4;
   --text-secondary: #BCCAC2;
   --text-muted: #8A9E93;
@@ -77,6 +77,7 @@ body {
   background: var(--bg);
   color: var(--text-primary);
   font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
   transition: background-color 250ms cubic-bezier(0.2, 0, 0, 1),
     color 250ms cubic-bezier(0.2, 0, 0, 1);
 }
@@ -86,18 +87,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature No Doom Double-Bezel Surface */
-.bezel-outer {
-  background: var(--outer-bezel);
-  border: 1px solid var(--hairline);
-  border-radius: 26px;
-  padding: 6px;
-}
-
-.bezel-inner {
+/* Clean single-layer editorial card (no nested card-on-card) */
+.surface-card {
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: 20px;
+  border-radius: 24px;
 }
 
 /* Signature Tactile 3D Button */
@@ -113,7 +107,7 @@ body {
 }
 
 [data-theme="dark"] .tactile-btn-primary {
-  color: #081C13;
+  color: #071A11;
 }
 
 .tactile-btn-primary:hover {
@@ -143,10 +137,14 @@ body {
 }
 
 .tactile-btn-secondary {
-  background: var(--surface-elevated);
+  background: var(--surface);
   color: var(--text-primary);
   border: 1px solid var(--hairline);
   box-shadow: 0 3px 0 0 var(--hairline);
+}
+
+.tactile-btn-secondary:hover {
+  border-color: var(--primary);
 }
 
 .tactile-btn-secondary:active {

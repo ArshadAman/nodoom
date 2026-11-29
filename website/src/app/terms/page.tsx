@@ -18,7 +18,7 @@ export default function TermsPage() {
     <div className="flex min-h-screen flex-col">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-14 sm:px-6">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--primary)] hover:underline"
@@ -27,39 +27,37 @@ export default function TermsPage() {
           <span>Back to No Doom</span>
         </Link>
 
-        <div className="mt-6 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-6 border-b border-[var(--hairline)] pb-8 sm:flex-row sm:items-center">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-bold text-[var(--primary)]">
-              <FileText className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
+              <FileText className="h-4 w-4" />
               Terms of Use
             </span>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Terms &amp; Conditions
             </h1>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
+            <p className="mt-1.5 text-sm text-[var(--text-muted)]">
               Last updated: {SITE_CONFIG.lastUpdated}
             </p>
           </div>
-          <PookieMascot mood="calm" size={96} interactive={false} />
+          <PookieMascot mood="calm" size={88} interactive={false} />
         </div>
 
-        <div className="mt-8 space-y-6 text-sm leading-relaxed text-[var(--text-secondary)]">
-          <section className="bezel-outer">
-            <div className="bezel-inner p-6 sm:p-8 space-y-3">
-              <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
-                1. Acceptance of Terms
-              </h2>
-              <p>
-                By downloading, installing, or using the <strong>No Doom</strong> Android application (whether via Google Play Store or an official APK release from this website or GitHub), you agree to these Terms &amp; Conditions and our{" "}
-                <Link href="/privacy" className="font-bold text-[var(--primary)] underline">
-                  Privacy Policy
-                </Link>
-                .
-              </p>
-            </div>
+        <article className="mt-10 space-y-10 text-sm leading-relaxed text-[var(--text-secondary)]">
+          <section className="space-y-3">
+            <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
+              1. Acceptance of Terms
+            </h2>
+            <p>
+              By downloading, installing, or using the <strong>No Doom</strong> Android application (whether via Google Play Store or an official APK release from this website or GitHub), you agree to these Terms &amp; Conditions and our{" "}
+              <Link href="/privacy" className="font-bold text-[var(--primary)] underline">
+                Privacy Policy
+              </Link>
+              .
+            </p>
           </section>
 
-          <section className="rounded-[22px] border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-8 space-y-3">
+          <section className="space-y-3">
             <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
               2. License &amp; Intended Use
             </h2>
@@ -68,7 +66,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="rounded-[22px] border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-8 space-y-3">
+          <section className="space-y-3">
             <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
               3. Optional Paid Features &amp; Google Play Billing
             </h2>
@@ -88,7 +86,7 @@ export default function TermsPage() {
             </ul>
           </section>
 
-          <section className="rounded-[22px] border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-8 space-y-3">
+          <section className="space-y-3">
             <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
               4. Digital Wellbeing Disclaimer
             </h2>
@@ -97,7 +95,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="rounded-[22px] border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-8 space-y-3">
+          <section className="space-y-3">
             <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
               5. Limitation of Liability
             </h2>
@@ -106,7 +104,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="rounded-[22px] border border-[var(--hairline)] bg-[var(--surface)] p-6 sm:p-8 space-y-3">
+          <section className="space-y-3">
             <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
               6. Contact
             </h2>
@@ -121,7 +119,7 @@ export default function TermsPage() {
               .
             </p>
           </section>
-        </div>
+        </article>
       </main>
 
       <Footer />

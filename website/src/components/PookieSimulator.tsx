@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Flame, ShieldCheck, Smartphone, RotateCcw } from "lucide-react";
+import { ShieldCheck, Smartphone, RotateCcw } from "lucide-react";
 import { PookieMascot, PookieMood } from "./PookieMascot";
 
 export function PookieSimulator() {
@@ -21,11 +21,11 @@ export function PookieSimulator() {
   })();
 
   const statusLabel = (() => {
-    if (locked) return "Focus Lock Active — Pookie is safe!";
+    if (locked) return "Focus Lock Active — Pookie is safe";
     if (scrollMinutes <= 30) return "Thriving — Morning focus is strong";
     if (scrollMinutes <= 90) return "Steady — Keep an eye on the clock";
     if (scrollMinutes <= 180) return "Getting tired — Consider a pause";
-    if (scrollMinutes <= 270) return "Overwhelmed — Endless scroll hurts!";
+    if (scrollMinutes <= 270) return "Overwhelmed — Endless scroll hurts";
     return "Wilted — Activate Focus Lock to recover";
   })();
 
@@ -45,101 +45,96 @@ export function PookieSimulator() {
   };
 
   return (
-    <div className="bezel-outer">
-      <div className="bezel-inner p-6 sm:p-8">
-        <div className="grid items-center gap-8 lg:grid-cols-2">
-          {/* Left: Interactive Pookie Stage */}
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--hairline)] bg-[var(--surface-elevated)]/60 p-8 text-center">
-            <PookieMascot mood={mood} size={148} />
+    <div className="grid items-center gap-10 lg:grid-cols-12">
+      {/* Left: Open Pookie Stage (single clean surface) */}
+      <div className="surface-card flex flex-col items-center justify-center p-8 sm:p-10 text-center lg:col-span-5">
+        <PookieMascot mood={mood} size={156} />
 
-            <div className="mt-4 w-full max-w-xs space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-[var(--text-secondary)]">Pookie Vitality</span>
-                <span
-                  className={`font-metric ${
-                    hp > 60
-                      ? "text-[var(--primary)]"
-                      : hp > 30
-                        ? "text-[var(--amber)]"
-                        : "text-[var(--terracotta)]"
-                  }`}
-                >
-                  {hp}% HP
-                </span>
-              </div>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--outer-bezel)]">
-                <motion.div
-                  animate={{ width: `${hp}%` }}
-                  transition={{ duration: 0.35, ease: [0.2, 0, 0, 1] }}
-                  className={`h-full rounded-full ${
-                    hp > 60
-                      ? "bg-[var(--primary-bright)]"
-                      : hp > 30
-                        ? "bg-[var(--amber)]"
-                        : "bg-[var(--terracotta)]"
-                  }`}
-                />
-              </div>
-              <p className="pt-1 text-xs font-semibold text-[var(--text-secondary)]">
-                {statusLabel}
-              </p>
-            </div>
+        <div className="mt-6 w-full max-w-xs space-y-2.5">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span className="text-[var(--text-secondary)]">Pookie Vitality</span>
+            <span
+              className={`font-metric text-sm ${
+                hp > 60
+                  ? "text-[var(--primary)]"
+                  : hp > 30
+                    ? "text-[var(--amber)]"
+                    : "text-[var(--terracotta)]"
+              }`}
+            >
+              {hp}% HP
+            </span>
           </div>
-
-          {/* Right: Simulator Controls */}
-          <div className="space-y-5">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-bold text-[var(--primary)]">
-                <Flame className="h-3.5 w-3.5" />
-                Live Gamification Demo
-              </span>
-              <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                Your focus keeps Pookie alive.
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                No Doom turns screen-time restraint into a calm, non-punitive loop. Tap below to see how Pookie reacts to your daily scrolling—and how Focus Lock brings calm back.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between rounded-2xl border border-[var(--hairline)] bg-[var(--surface-elevated)]/50 px-4 py-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Simulated Scroll Today
-              </span>
-              <span className="font-metric text-lg font-bold text-[var(--text-primary)]">
-                {Math.floor(scrollMinutes / 60)}h {scrollMinutes % 60}m
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={addScroll}
-                className="tactile-btn tactile-btn-terracotta inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold cursor-pointer"
-              >
-                <Smartphone className="h-4 w-4" />
-                <span>+45m Doomscroll</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={activateLock}
-                className="tactile-btn tactile-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold cursor-pointer"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                <span>Activate Focus Lock</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={resetSim}
-                aria-label="Reset simulator"
-                className="tactile-btn tactile-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-bold cursor-pointer"
-              >
-                <RotateCcw className="h-4 w-4" />
-                <span>Reset</span>
-              </button>
-            </div>
+          <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+            <motion.div
+              animate={{ width: `${hp}%` }}
+              transition={{ duration: 0.35, ease: [0.2, 0, 0, 1] }}
+              className={`h-full rounded-full ${
+                hp > 60
+                  ? "bg-[var(--primary-bright)]"
+                  : hp > 30
+                    ? "bg-[var(--amber)]"
+                    : "bg-[var(--terracotta)]"
+              }`}
+            />
           </div>
+          <p className="pt-1 text-xs font-semibold text-[var(--text-secondary)]">
+            {statusLabel}
+          </p>
+        </div>
+      </div>
+
+      {/* Right: Clean Editorial Controls (no outer box) */}
+      <div className="space-y-6 lg:col-span-7">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-[var(--primary)]">
+            Live Companion Loop
+          </p>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            Your focus keeps Pookie alive.
+          </h2>
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
+            No Doom turns screen-time restraint into a calm, non-punitive feedback loop. Simulate a heavy scroll session below—then see how Focus Lock brings Pookie right back.
+          </p>
+        </div>
+
+        <div className="flex items-baseline gap-4 border-y border-[var(--hairline)] py-4">
+          <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Simulated Scroll Today
+          </span>
+          <span className="font-metric text-2xl font-bold text-[var(--text-primary)]">
+            {Math.floor(scrollMinutes / 60)}h {scrollMinutes % 60}m
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={addScroll}
+            className="tactile-btn tactile-btn-terracotta inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold cursor-pointer"
+          >
+            <Smartphone className="h-4 w-4" />
+            <span>+45m Doomscroll</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={activateLock}
+            className="tactile-btn tactile-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold cursor-pointer"
+          >
+            <ShieldCheck className="h-4 w-4" />
+            <span>Activate Focus Lock</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={resetSim}
+            aria-label="Reset simulator"
+            className="tactile-btn tactile-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-3 text-sm font-bold cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+            <span>Reset</span>
+          </button>
         </div>
       </div>
     </div>
