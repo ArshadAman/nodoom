@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  --bg: #FAF8F4;
+  --surface: #FFFFFF;
+  --surface-elevated: #F3EFE6;
+  --outer-bezel: #EBE5D8;
+  --hairline: #E0D9C9;
+  --text-primary: #17261F;
+  --text-secondary: #42544B;
+  --text-muted: #6B7D74;
+  --primary: #1B6B4A;
+  --primary-bright: #22A06B;
+  --primary-shadow: #134E36;
+  --primary-soft: #E3F3EC;
+  --terracotta: #D96B2B;
+  --terracotta-shadow: #A84C17;
+  --terracotta-soft: #FBECE3;
+  --amber: #C9821E;
+  --amber-soft: #FAF0DC;
+  --success: #1D8356;
+  --success-soft: #E2F5EB;
+}
+
+[data-theme="dark"] {
+  --bg: #0B1310;
+  --surface: #172720;
+  --surface-elevated: #20342B;
+  --outer-bezel: #111D18;
+  --hairline: #2D453B;
+  --text-primary: #F4F7F4;
+  --text-secondary: #BCCAC2;
+  --text-muted: #8A9E93;
+  --primary: #34C789;
+  --primary-bright: #4BE09F;
+  --primary-shadow: #156E49;
+  --primary-soft: #163829;
+  --terracotta: #F08A4B;
+  --terracotta-shadow: #A34A18;
+  --terracotta-soft: #3B2114;
+  --amber: #F2B44E;
+  --amber-soft: #352912;
+  --success: #3FD192;
+  --success-soft: #153829;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-outer-bezel: var(--outer-bezel);
+  --color-hairline: var(--hairline);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-bright: var(--primary-bright);
+  --color-primary-shadow: var(--primary-shadow);
+  --color-primary-soft: var(--primary-soft);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-shadow: var(--terracotta-shadow);
+  --color-terracotta-soft: var(--terracotta-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  transition: background-color 250ms cubic-bezier(0.2, 0, 0, 1),
+    color 250ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.font-metric {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature No Doom Double-Bezel Surface */
+.bezel-outer {
+  background: var(--outer-bezel);
+  border: 1px solid var(--hairline);
+  border-radius: 26px;
+  padding: 6px;
+}
+
+.bezel-inner {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+}
+
+/* Signature Tactile 3D Button */
+.tactile-btn {
+  transition: transform 100ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 100ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tactile-btn-primary {
+  background: var(--primary);
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 0 var(--primary-shadow);
+}
+
+[data-theme="dark"] .tactile-btn-primary {
+  color: #081C13;
+}
+
+.tactile-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 0 var(--primary-shadow);
+}
+
+.tactile-btn-primary:active {
+  transform: translateY(3px) scale(0.985);
+  box-shadow: 0 1px 0 0 var(--primary-shadow);
+}
+
+.tactile-btn-terracotta {
+  background: var(--terracotta);
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 0 var(--terracotta-shadow);
+}
+
+.tactile-btn-terracotta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 0 var(--terracotta-shadow);
+}
+
+.tactile-btn-terracotta:active {
+  transform: translateY(3px) scale(0.985);
+  box-shadow: 0 1px 0 0 var(--terracotta-shadow);
+}
+
+.tactile-btn-secondary {
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 3px 0 0 var(--hairline);
+}
+
+.tactile-btn-secondary:active {
+  transform: translateY(2px) scale(0.985);
+  box-shadow: 0 1px 0 0 var(--hairline);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

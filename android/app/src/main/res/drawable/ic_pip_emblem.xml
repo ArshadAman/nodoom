@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Sprout stem -->
+    <path
+        android:pathData="M54,34 Q52,25 54,20"
+        android:strokeColor="#134E36"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+
+    <!-- Left leaf -->
+    <path
+        android:fillColor="#22A06B"
+        android:pathData="M54,23 C43,15 38,26 51,26 Z" />
+
+    <!-- Right leaf -->
+    <path
+        android:fillColor="#22A06B"
+        android:pathData="M54,22 C66,13 69,25 56,25 Z" />
+
+    <!-- Tactile 3D bottom lip -->
+    <path
+        android:fillColor="#134E36"
+        android:pathData="M29,59 C29,42 40,35 54,35 C68,35 79,42 79,59 C79,76 68,84 54,84 C40,84 29,76 29,59 Z" />
+
+    <!-- Main pebble body -->
+    <path
+        android:fillColor="#1B6B4A"
+        android:pathData="M29,56 C29,39 40,32 54,32 C68,32 79,39 79,56 C79,73 68,80 54,80 C40,80 29,73 29,56 Z" />
+
+    <!-- Soft belly patch -->
+    <path
+        android:fillColor="#24FFFFFF"
+        android:pathData="M39,65 A15,9 0 1,0 69,65 A15,9 0 1,0 39,65 Z" />
+
+    <!-- Rosy cheeks -->
+    <path
+        android:fillColor="#7AD96B2B"
+        android:pathData="M36,59 A3.5,2.2 0 1,0 43,59 A3.5,2.2 0 1,0 36,59 Z" />
+    <path
+        android:fillColor="#7AD96B2B"
+        android:pathData="M65,59 A3.5,2.2 0 1,0 72,59 A3.5,2.2 0 1,0 65,59 Z" />
+
+    <!-- Left eye white + pupil -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,52m-4.8,0a4.8,4.8 0,1 1,9.6 0a4.8,4.8 0,1 1,-9.6 0" />
+    <path
+        android:fillColor="#12211A"
+        android:pathData="M45,52m-2.7,0a2.7,2.7 0,1 1,5.4 0a2.7,2.7 0,1 1,-5.4 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43.8,50.8m-1.0,0a1.0,1.0 0,1 1,2.0 0a1.0,1.0 0,1 1,-2.0 0" />
+
+    <!-- Right eye white + pupil -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M63,52m-4.8,0a4.8,4.8 0,1 1,9.6 0a4.8,4.8 0,1 1,-9.6 0" />
+    <path
+        android:fillColor="#12211A"
+        android:pathData="M63,52m-2.7,0a2.7,2.7 0,1 1,5.4 0a2.7,2.7 0,1 1,-5.4 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M61.8,50.8m-1.0,0a1.0,1.0 0,1 1,2.0 0a1.0,1.0 0,1 1,-2.0 0" />
+
+    <!-- Happy smile -->
+    <path
+        android:pathData="M49,59 Q54,64 59,59"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+</vector>

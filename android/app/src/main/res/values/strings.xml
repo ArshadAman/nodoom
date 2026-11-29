@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Detects only when a restricted app enters the foreground so Focus Lock can appear. Never reads messages, passwords, or screen content.</string>
+</resources>
