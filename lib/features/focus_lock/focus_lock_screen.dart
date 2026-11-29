@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/widgets/app_icon_avatar.dart';
 import '../../shared/widgets/pip_mascot.dart';
+import '../../shared/widgets/resist_celebration.dart';
 import '../../shared/widgets/staggered_entrance.dart';
 import '../../shared/widgets/tactile_button.dart';
 
@@ -97,103 +98,15 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
     final selectedPass = FocusLockScreen.passOptions[_selectedOptionIndex];
 
     if (_celebrating) {
-      final res = _celebrationResult;
-      final progressVal = ((res?.urgeProgress ?? urgeProgress) /
-              AppDatabase.urgePointsPerFreePass)
-          .clamp(0.0, 1.0);
-      final title = res?.earnedFreePass == true
-          ? '30/30 Urge Points!'
-          : res?.awarded == true
-              ? 'You saved Pookie!'
-              : 'Focus protected!';
-      final subtitle = res?.earnedFreePass == true
-          ? 'You unlocked 1 Free 10m Break Pass! Pookie is dancing for you.'
-          : res?.awarded == true
-              ? 'Thank you for resisting $appName! +1 Urge Point (${res!.urgeProgress}/30 toward a Free 10m Pass).'
-              : res?.reason == 'daily_cap'
-                  ? '5/5 Urge Points collected today—amazing willpower!'
-                  : 'Nice restraint closing $appName! Take a deep breath.';
-
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _finishExit();
         },
-        child: Scaffold(
-          body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: c.primarySoft,
-                    ),
-                    child: PipMascot(
-                      mood: res?.earnedFreePass == true
-                          ? PipMood.dancing
-                          : PipMood.cheering,
-                      size: 136,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: c.primarySoft,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      res?.earnedFreePass == true
-                          ? 'FREE 10M PASS UNLOCKED'
-                          : res?.awarded == true
-                              ? '+1 URGE POINT · ${res!.urgesToday}/5 TODAY'
-                              : 'URGE RESISTED',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: c.primary,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.displaySmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    subtitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: res?.earnedFreePass == true ? 1.0 : progressVal,
-                      minHeight: 10,
-                      backgroundColor: c.surfaceElevated,
-                      color: c.primaryBright,
-                    ),
-                  ),
-                  const Spacer(),
-                  TactileButton(
-                    label: 'Back to Home',
-                    icon: Icons.home_rounded,
-                    onPressed: _finishExit,
-                  ),
-                ],
-              ),
-            ),
-          ),
+        child: ResistCelebrationView(
+          appName: appName,
+          result: _celebrationResult,
+          onDone: _finishExit,
         ),
       );
     }
@@ -279,7 +192,7 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
                           });
                           _exitTimer?.cancel();
                           _exitTimer = Timer(
-                            const Duration(milliseconds: 2200),
+                            const Duration(milliseconds: 2500),
                             _finishExit,
                           );
                         },
