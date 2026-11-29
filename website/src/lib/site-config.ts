@@ -4,7 +4,7 @@ export const SITE_CONFIG = {
   siteUrl: "https://nodoom-tgha.netlify.app",
   supportEmail: "mearshadaman@gmail.com",
   githubRepoUrl: "https://github.com/ArshadAman/nodoom",
-  apkDownloadPath: "/downloads/no-doom.apk",
+  apkDownloadPath: "https://github.com/ArshadAman/nodoom/releases/download/v1.0.0/no-doom-v1.0.0.apk",
   apkVersion: "v1.0.0",
   apkSizeLabel: "58 MB",
   playStoreUrl: null as string | null,
