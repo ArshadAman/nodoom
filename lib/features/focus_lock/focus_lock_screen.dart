@@ -50,32 +50,23 @@ class FocusLockScreen extends ConsumerStatefulWidget {
 }
 
 class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
-  int _limitChangeCooldown = 0;
-  Timer? _cooldownTimer;
   int _selectedOptionIndex = 0; // Default: 5m (₹2.50)
+  bool _celebrating = false;
+  UrgeRecordResult? _celebrationResult;
+  Timer? _exitTimer;
 
   @override
   void dispose() {
-    _cooldownTimer?.cancel();
+    _exitTimer?.cancel();
     super.dispose();
   }
 
-  void _startChangeLimitConfirmation() {
-    if (_limitChangeCooldown > 0) return;
-    setState(() => _limitChangeCooldown = 3);
-    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      if (_limitChangeCooldown <= 1) {
-        timer.cancel();
-        setState(() => _limitChangeCooldown = 0);
-        context.push('/limit-setup?editing=true');
-      } else {
-        setState(() => _limitChangeCooldown -= 1);
-      }
-    });
+  Future<void> _finishExit() async {
+    _exitTimer?.cancel();
+    final gateway = ref.read(focusGatewayProvider);
+    await gateway.goToDeviceHome();
+    if (!mounted) return;
+    context.go('/dashboard');
   }
 
   @override
@@ -103,6 +94,108 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
             ?.usedMinutes ??
         limit;
     final selectedPass = FocusLockScreen.passOptions[_selectedOptionIndex];
+
+    if (_celebrating) {
+      final res = _celebrationResult;
+      final progressVal = ((res?.urgeProgress ?? urgeProgress) /
+              AppDatabase.urgePointsPerFreePass)
+          .clamp(0.0, 1.0);
+      final title = res?.earnedFreePass == true
+          ? '30/30 Urge Points!'
+          : res?.awarded == true
+              ? 'You saved Pookie!'
+              : 'Focus protected!';
+      final subtitle = res?.earnedFreePass == true
+          ? 'You unlocked 1 Free 10m Break Pass! Pookie is dancing for you.'
+          : res?.awarded == true
+              ? 'Thank you for resisting $appName! +1 Urge Point (${res!.urgeProgress}/30 toward a Free 10m Pass).'
+              : res?.reason == 'daily_cap'
+                  ? '5/5 Urge Points collected today—amazing willpower!'
+                  : 'Nice restraint closing $appName! Take a deep breath.';
+
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _finishExit();
+        },
+        child: Scaffold(
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: c.primarySoft,
+                    ),
+                    child: PipMascot(
+                      mood: res?.earnedFreePass == true
+                          ? PipMood.dancing
+                          : PipMood.cheering,
+                      size: 136,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.primarySoft,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      res?.earnedFreePass == true
+                          ? 'FREE 10M PASS UNLOCKED'
+                          : res?.awarded == true
+                              ? '+1 URGE POINT · ${res!.urgesToday}/5 TODAY'
+                              : 'URGE RESISTED',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: c.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.displaySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    subtitle,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: res?.earnedFreePass == true ? 1.0 : progressVal,
+                      minHeight: 10,
+                      backgroundColor: c.surfaceElevated,
+                      color: c.primaryBright,
+                    ),
+                  ),
+                  const Spacer(),
+                  TactileButton(
+                    label: 'Back to Home',
+                    icon: Icons.home_rounded,
+                    onPressed: _finishExit,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return PopScope(
       canPop: false,
@@ -173,24 +266,21 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
                         variant: TactileButtonVariant.primary,
                         icon: Icons.shield_outlined,
                         onPressed: () async {
-                          HapticFeedback.lightImpact();
+                          HapticFeedback.heavyImpact();
                           if (settings?.soundEffectsEnabled ?? true) {
                             await gateway.playCalmSound('chime_resist');
                           }
                           final res = await db.recordUrgeResisted();
-                          await gateway.goToDeviceHome();
-                          if (!context.mounted) return;
-                          final msg = res.earnedFreePass
-                              ? '30 Urge Points! Earned 1 Free 10m Break Pass!'
-                              : res.awarded
-                                  ? 'Urge resisted! (${res.urgeProgress}/30 → Free 10m Pass)'
-                                  : res.reason == 'daily_cap'
-                                      ? 'Daily Urge cap (5/5) reached—great restraint!'
-                                      : 'Wait 60s between urges to earn another point.';
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(msg)),
+                          if (!mounted) return;
+                          setState(() {
+                            _celebrating = true;
+                            _celebrationResult = res;
+                          });
+                          _exitTimer?.cancel();
+                          _exitTimer = Timer(
+                            const Duration(milliseconds: 2200),
+                            _finishExit,
                           );
-                          context.go('/dashboard');
                         },
                       ),
                       const SizedBox(height: 8),
@@ -283,19 +373,6 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
                     ),
                   ),
                 const SizedBox(height: 12),
-                TextButton(
-                  onPressed: _startChangeLimitConfirmation,
-                  child: Text(
-                    _limitChangeCooldown > 0
-                        ? 'Opening limits in $_limitChangeCooldown...'
-                        : 'Edit limit',
-                    style: TextStyle(
-                      color: c.textMuted,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
               ],
             ),
           ),

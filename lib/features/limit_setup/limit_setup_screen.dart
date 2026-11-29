@@ -22,10 +22,8 @@ class LimitSetupScreen extends ConsumerStatefulWidget {
 
 class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
   static const List<int> _limitPresets = [15, 30, 45, 60, 90];
-  static const List<int> _breakPassOptions = [5, 10, 15, 30];
 
   final Map<String, int> _limits = {};
-  int? _breakPassDuration;
   bool _saving = false;
 
   Future<void> _pickCustomLimit(String packageName, int current) async {
@@ -76,7 +74,7 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
     }
   }
 
-  Future<void> _finishSetup(List<RestrictedApp> apps, int breakDuration) async {
+  Future<void> _finishSetup(List<RestrictedApp> apps) async {
     setState(() => _saving = true);
     final db = ref.read(appDatabaseProvider);
     for (final app in apps) {
@@ -93,9 +91,8 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
     }
 
     await db.updateSettings(
-      AppSettingsCompanion(
-        breakPassDurationMinutes: Value(_breakPassDuration ?? breakDuration),
-        onboardingCompleted: const Value(true),
+      const AppSettingsCompanion(
+        onboardingCompleted: Value(true),
       ),
     );
 
@@ -115,7 +112,6 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final appsAsync = ref.watch(restrictedAppsStreamProvider);
-    final settingsAsync = ref.watch(settingsStreamProvider);
     final todayUsage = ref.watch(todayUsageStreamProvider).value ?? [];
     final usageByPkg = {
       for (final u in todayUsage) u.packageName: u.usedMinutes,
@@ -129,10 +125,6 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
         data: (apps) {
-          final currentBreakDuration = _breakPassDuration ??
-              settingsAsync.value?.breakPassDurationMinutes ??
-              15;
-
           return SafeArea(
             child: Column(
               children: [
@@ -257,47 +249,6 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
                         );
                       }),
                       const SizedBox(height: AppSpacing.md),
-                      DoubleBezelCard(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Break Pass duration',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'When you use a Break Pass, it temporarily unlocks one app for this long.',
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: _breakPassOptions.map((mins) {
-                                final active = currentBreakDuration == mins;
-                                return ChoiceChip(
-                                  label: Text('$mins min'),
-                                  selected: active,
-                                  selectedColor: c.terracottaSoft,
-                                  labelStyle: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: active
-                                        ? c.terracotta
-                                        : c.textSecondary,
-                                  ),
-                                  onSelected: (_) {
-                                    HapticFeedback.selectionClick();
-                                    setState(
-                                        () => _breakPassDuration = mins);
-                                  },
-                                );
-                              }).toList(),
-                            ),
-                          ],
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -309,9 +260,8 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
                         : 'Activate Focus Lock',
                     isLoading: _saving,
                     trailingIcon: Icons.check_rounded,
-                    onPressed: apps.isEmpty
-                        ? null
-                        : () => _finishSetup(apps, currentBreakDuration),
+                    onPressed:
+                        apps.isEmpty ? null : () => _finishSetup(apps),
                   ),
                 ),
               ],
