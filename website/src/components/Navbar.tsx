@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Download, Moon, Sun, ShieldCheck } from "lucide-react";
+import { Download, Moon, Sun } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { NoDoomLogo } from "./NoDoomLogo";
 
 export function Navbar() {
   const [theme, setTheme] = useState<"light" | "dark">(() => {
@@ -29,18 +30,8 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--bg)]/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary)] text-white shadow-sm">
-            <ShieldCheck className="h-5 w-5" />
-          </span>
-          <div className="flex flex-col leading-none">
-            <span className="text-base font-extrabold tracking-tight text-[var(--text-primary)]">
-              No Doom
-            </span>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--primary)]">
-              Calm Focus
-            </span>
-          </div>
+        <Link href="/" className="flex items-center py-1" aria-label="No Doom Home">
+          <NoDoomLogo size={25} />
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm font-semibold text-[var(--text-secondary)] md:flex">

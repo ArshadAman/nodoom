@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import { ShieldCheck, Mail, Code2 } from "lucide-react";
+import { Mail, Code2 } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { NoDoomLogo } from "./NoDoomLogo";
 
 export function Footer() {
   return (
@@ -9,14 +10,9 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 md:grid-cols-3">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--primary)] text-white">
-                <ShieldCheck className="h-4 w-4" />
-              </span>
-              <span className="text-base font-extrabold tracking-tight text-[var(--text-primary)]">
-                No Doom
-              </span>
-            </div>
+            <Link href="/" className="inline-flex items-center" aria-label="No Doom Home">
+              <NoDoomLogo size={24} />
+            </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-[var(--text-secondary)]">
               {SITE_CONFIG.tagline} Built local-first for Android with zero accounts and zero tracking.
             </p>
