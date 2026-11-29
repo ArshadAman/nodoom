@@ -1,7 +1,7 @@
 export const SITE_CONFIG = {
   appName: "No Doom",
   tagline: "Never miss important messages. Stop the endless scroll.",
-  siteUrl: "https://nodoom.netlify.app",
+  siteUrl: "https://nodoom-tgha.netlify.app",
   supportEmail: "mearshadaman@gmail.com",
   githubRepoUrl: "https://github.com/ArshadAman/nodoom",
   apkDownloadPath: "/downloads/no-doom.apk",

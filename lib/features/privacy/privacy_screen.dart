@@ -154,7 +154,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen>
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.public_rounded, color: c.primary),
                     title: const Text('Official Website'),
-                    subtitle: const Text('nodoom.netlify.app'),
+                    subtitle: const Text('nodoom-tgha.netlify.app'),
                     trailing: const Icon(Icons.open_in_new_rounded, size: 18),
                     onTap: () => gateway.openExternalUrl(AppLinks.websiteUrl),
                   ),

@@ -70,7 +70,7 @@ npm run build
 
 ## Links & Support
 
-- **Website:** [nodoom.netlify.app](https://nodoom.netlify.app/)
-- **Privacy Policy:** [nodoom.netlify.app/privacy](https://nodoom.netlify.app/privacy/)
-- **Terms & Conditions:** [nodoom.netlify.app/terms](https://nodoom.netlify.app/terms/)
+- **Website:** [nodoom-tgha.netlify.app](https://nodoom-tgha.netlify.app/)
+- **Privacy Policy:** [nodoom-tgha.netlify.app/privacy](https://nodoom-tgha.netlify.app/privacy/)
+- **Terms & Conditions:** [nodoom-tgha.netlify.app/terms](https://nodoom-tgha.netlify.app/terms/)
 - **Support:** `mearshadaman@gmail.com`
