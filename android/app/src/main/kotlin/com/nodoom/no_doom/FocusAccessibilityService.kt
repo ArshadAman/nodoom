@@ -69,6 +69,10 @@ class FocusAccessibilityService : AccessibilityService() {
 
         val rawUsedMinutes = UsageStatsTracker.getTodayUsageMinutes(this, pkg)
         val effectiveUsed = (rawUsedMinutes - rules.offsetFor(pkg)).coerceAtLeast(0)
+        // Ensure FocusMonitorService wakes up to track ongoing foreground time while inside a limited app.
+        if (rules.monitoringEnabled && !FocusMonitorService.isRunning) {
+            FocusMonitorService.start(this)
+        }
         if (rules.isPipDead || pomodoroActive || effectiveUsed >= limitMinutes) {
             if (rules.notificationGraceEnabled &&
                 !rules.isPipDead &&

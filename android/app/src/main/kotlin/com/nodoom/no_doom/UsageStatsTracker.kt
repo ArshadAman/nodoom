@@ -11,8 +11,10 @@ import java.util.Calendar
 /**
  * Calculates accurate daily foreground usage since local midnight using UsageStatsManager.queryEvents.
  *
- * Queries 2 hours prior to local midnight to properly capture sessions that started before 00:00
- * and clamps their start time to midnight.
+ * Handles multi-Activity transitions within the same app (e.g. Instagram Feed -> Reels -> DM)
+ * by tracking active Activity classes and cross-app foreground handoffs, so an old Activity's
+ * PAUSED/STOPPED event never prematurely stops the timer while another Activity of the same app
+ * is still in the foreground.
  */
 object UsageStatsTracker {
 
@@ -50,18 +52,36 @@ object UsageStatsTracker {
         val event = UsageEvents.Event()
 
         var activeStartMs: Long? = null
+        val activeClasses = HashSet<String>()
         var totalMs = 0L
 
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            if (event.packageName != packageName) continue
-
+            val pkg = event.packageName ?: continue
             val type = event.eventType
-            if (isForegroundEvent(type)) {
-                if (activeStartMs == null) {
-                    activeStartMs = maxOf(event.timeStamp, midnightMs)
+
+            if (pkg == packageName) {
+                val cls = event.className ?: ""
+                if (isForegroundEvent(type)) {
+                    activeClasses.add(cls)
+                    if (activeStartMs == null) {
+                        activeStartMs = maxOf(event.timeStamp, midnightMs)
+                    }
+                } else if (isBackgroundEvent(type)) {
+                    activeClasses.remove(cls)
+                    if (activeClasses.isEmpty()) {
+                        val start = activeStartMs
+                        if (start != null) {
+                            val end = maxOf(event.timeStamp, midnightMs)
+                            if (end > start) {
+                                totalMs += (end - start)
+                            }
+                            activeStartMs = null
+                        }
+                    }
                 }
-            } else if (isBackgroundEvent(type)) {
+            } else if (isForegroundEvent(type) && !isTransientSystemPackage(pkg)) {
+                // Another real app moved to foreground — close any open session for target package.
                 val start = activeStartMs
                 if (start != null) {
                     val end = maxOf(event.timeStamp, midnightMs)
@@ -70,6 +90,7 @@ object UsageStatsTracker {
                     }
                     activeStartMs = null
                 }
+                activeClasses.clear()
             }
         }
 
@@ -90,19 +111,32 @@ object UsageStatsTracker {
             context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
                 ?: return null
 
-        val events = manager.queryEvents(nowMs - 5 * 60 * 1000L, nowMs) ?: return null
+        // Look back up to local midnight - 2h so long single-Activity sessions (>5m) are still detected.
+        val queryStartMs = startOfLocalDayMs() - 2 * 60 * 60 * 1000L
+        val events = manager.queryEvents(queryStartMs, nowMs) ?: return null
         val event = UsageEvents.Event()
         var latestPkg: String? = null
         var latestTs = 0L
 
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            if (isForegroundEvent(event.eventType) && event.timeStamp >= latestTs) {
+            val pkg = event.packageName ?: continue
+            if (isForegroundEvent(event.eventType) &&
+                !isTransientSystemPackage(pkg) &&
+                event.timeStamp >= latestTs
+            ) {
                 latestTs = event.timeStamp
-                latestPkg = event.packageName
+                latestPkg = pkg
             }
         }
         return latestPkg
+    }
+
+    private fun isTransientSystemPackage(pkg: String): Boolean {
+        return pkg == "com.android.systemui" ||
+            pkg == "android" ||
+            pkg == "com.google.android.permissioncontroller" ||
+            pkg == "com.android.permissioncontroller"
     }
 
     private fun isForegroundEvent(eventType: Int): Boolean {

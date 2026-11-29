@@ -162,16 +162,14 @@ class FocusMonitorService : Service() {
             val hasActiveCountdown = rules.activeUnlockEntries(now).isNotEmpty() ||
                 rules.isEffectivelyPaused(now) ||
                 rules.isPomodoroActive(now)
-            val nextDelayMs: Long? = when {
+            val nextDelayMs: Long = when {
                 nearLimit -> 5_000L
                 fgRestrictedOpen -> 15_000L
                 hasActiveCountdown -> 30_000L
                 !FocusAccessibilityService.isEnabled(this) -> 10_000L
-                else -> null
+                else -> 30_000L
             }
-            if (nextDelayMs != null) {
-                handler.postDelayed(tickRunnable, nextDelayMs)
-            }
+            handler.postDelayed(tickRunnable, nextDelayMs)
         }
     }
 
