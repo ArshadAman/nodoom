@@ -328,27 +328,33 @@ class _PookieWorldPainter extends CustomPainter {
     final skyTop = isDead
         ? colors.surfaceElevated
         : isElder
-            ? colors.terracottaSoft
-            : switch (biome) {
-                PookieBiome.meadow => colors.primarySoft,
-                PookieBiome.springBlossom =>
-                  isDark ? const Color(0xFF281B29) : const Color(0xFFFCE7F3),
-                PookieBiome.goldenAutumn =>
-                  isDark ? const Color(0xFF2B2114) : const Color(0xFFFEF3C7),
-                PookieBiome.starryNight => const Color(0xFF151C36),
-              };
+            ? (isDark ? colors.terracottaSoft : const Color(0xFFFFEDD5))
+            : stage == PetStage.wilting
+                ? (isDark ? colors.amberSoft : const Color(0xFFFEF3C7))
+                : switch (biome) {
+                    PookieBiome.meadow => colors.primarySoft,
+                    PookieBiome.springBlossom =>
+                      isDark ? const Color(0xFF281B29) : const Color(0xFFFCE7F3),
+                    PookieBiome.goldenAutumn =>
+                      isDark ? const Color(0xFF2B2114) : const Color(0xFFFEF3C7),
+                    PookieBiome.starryNight =>
+                      isDark ? const Color(0xFF151C36) : const Color(0xFFDCEAFE),
+                  };
     final skyMid = isDead
         ? colors.outerBezel
         : isElder
-            ? colors.amberSoft
-            : switch (biome) {
-                PookieBiome.meadow => colors.primarySoft.withValues(alpha: 0.45),
-                PookieBiome.springBlossom =>
-                  isDark ? const Color(0xFF1F1824) : const Color(0xFFFDF2F8),
-                PookieBiome.goldenAutumn =>
-                  isDark ? const Color(0xFF211A12) : const Color(0xFFFFFBEB),
-                PookieBiome.starryNight => const Color(0xFF1E2949),
-              };
+            ? (isDark ? colors.amberSoft : const Color(0xFFFFF7ED))
+            : stage == PetStage.wilting
+                ? (isDark ? colors.surfaceElevated : const Color(0xFFFFFBEB))
+                : switch (biome) {
+                    PookieBiome.meadow => colors.primarySoft.withValues(alpha: 0.45),
+                    PookieBiome.springBlossom =>
+                      isDark ? const Color(0xFF1F1824) : const Color(0xFFFDF2F8),
+                    PookieBiome.goldenAutumn =>
+                      isDark ? const Color(0xFF211A12) : const Color(0xFFFFFBEB),
+                    PookieBiome.starryNight =>
+                      isDark ? const Color(0xFF1E2949) : const Color(0xFFEFF6FF),
+                  };
 
     canvas.drawRect(
       Offset.zero & size,
@@ -361,7 +367,7 @@ class _PookieWorldPainter extends CustomPainter {
         ).createShader(Offset.zero & size),
     );
 
-    // Twinkling stars for Starry Night biome
+    // Twinkling stars (night) or sunlit sky-motes (daylight) for Starry Night biome
     if (!isDead && biome == PookieBiome.starryNight) {
       for (var i = 0; i < 12; i++) {
         final twinkle =
@@ -370,8 +376,12 @@ class _PookieWorldPainter extends CustomPainter {
         final sy = h * (0.14 + ((i * 13) % 34) / 100.0);
         canvas.drawCircle(
           Offset(sx, sy),
-          1.7,
-          Paint()..color = const Color(0xFFFEF08A).withValues(alpha: twinkle),
+          isDark ? 1.7 : 2.1,
+          Paint()
+            ..color = (isDark
+                    ? const Color(0xFFFEF08A)
+                    : const Color(0xFF93C5FD))
+                .withValues(alpha: twinkle * (isDark ? 1.0 : 0.7)),
         );
       }
     }
@@ -1253,42 +1263,72 @@ class _PookieWorldPainter extends CustomPainter {
   void _drawGreenhouse(Canvas canvas, Offset base, {required bool isDead}) {
     canvas.save();
     canvas.translate(base.dx, base.dy);
-    // Glass dome house
+    // Glass dome house (bright sunlit conservatory in daylight, cozy emerald glow at night)
     final glassRect = RRect.fromRectAndCorners(
-      const Rect.fromLTWH(-20, -24, 40, 26),
-      topLeft: const Radius.circular(18),
-      topRight: const Radius.circular(18),
+      const Rect.fromLTWH(-22, -26, 44, 28),
+      topLeft: const Radius.circular(20),
+      topRight: const Radius.circular(20),
     );
     canvas.drawRRect(
       glassRect,
       Paint()
         ..color = isDead
             ? colors.textMuted.withValues(alpha: 0.25)
-            : const Color(0xFFA7F3D0).withValues(alpha: 0.55),
+            : (isDark
+                ? const Color(0xFFA7F3D0).withValues(alpha: 0.38)
+                : const Color(0xFFE0F2FE).withValues(alpha: 0.85)),
     );
+    // Sunlit diagonal glass highlight in daylight
+    if (!isDark && !isDead) {
+      canvas.drawLine(
+        const Offset(-14, -18),
+        const Offset(-6, -8),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.85)
+          ..strokeWidth = 2.4
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawLine(
+        const Offset(2, -20),
+        const Offset(10, -10),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.65)
+          ..strokeWidth = 1.6
+          ..strokeCap = StrokeCap.round,
+      );
+    }
     canvas.drawRRect(
       glassRect,
       Paint()
-        ..color = colors.primary
+        ..color = isDark ? colors.primary : const Color(0xFF0F766E)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
+        ..strokeWidth = 1.8,
+    );
+    // Botanical arch rib & base planter
+    canvas.drawLine(
+      const Offset(0, -26),
+      const Offset(0, 2),
+      Paint()
+        ..color = (isDark ? colors.primary : const Color(0xFF0F766E))
+            .withValues(alpha: 0.45)
+        ..strokeWidth = 1.2,
     );
     // Lush plants inside
     if (!isDead) {
       canvas.drawCircle(
-        const Offset(-8, -6),
-        5,
+        const Offset(-9, -7),
+        5.2,
+        Paint()..color = const Color(0xFF059669),
+      );
+      canvas.drawCircle(
+        const Offset(9, -8),
+        5.8,
         Paint()..color = const Color(0xFF10B981),
       );
       canvas.drawCircle(
-        const Offset(8, -7),
-        5.5,
-        Paint()..color = const Color(0xFF34D399),
-      );
-      canvas.drawCircle(
-        const Offset(0, -10),
-        4,
-        Paint()..color = const Color(0xFFFBBF24),
+        const Offset(0, -12),
+        4.2,
+        Paint()..color = const Color(0xFFF59E0B),
       );
     }
     canvas.restore();
@@ -1297,6 +1337,20 @@ class _PookieWorldPainter extends CustomPainter {
   void _drawLanternBridge(Canvas canvas, Offset base, {required bool isDead}) {
     canvas.save();
     canvas.translate(base.dx, base.dy);
+    // Gentle sunlit stream shimmer beneath the bridge in daylight
+    if (!isDead) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-28, 3, 56, 5),
+          const Radius.circular(3),
+        ),
+        Paint()
+          ..color = (isDark
+                  ? const Color(0xFF38BDF8)
+                  : const Color(0xFF7DD3FC))
+              .withValues(alpha: isDark ? 0.25 : 0.65),
+      );
+    }
     // Arched bridge deck
     final arch = Path()
       ..moveTo(-26, 4)
@@ -1304,28 +1358,35 @@ class _PookieWorldPainter extends CustomPainter {
     canvas.drawPath(
       arch,
       Paint()
-        ..color = const Color(0xFF8C5A3C)
+        ..color = isDark ? const Color(0xFF8C5A3C) : const Color(0xFFB45309)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.5
+        ..strokeWidth = 4.8
         ..strokeCap = StrokeCap.round,
     );
-    // Lantern posts + glowing orbs
+    // Lantern posts + daylight-crisp warm lanterns
     for (final lx in [-16.0, 16.0]) {
       canvas.drawLine(
         Offset(lx, -1),
         Offset(lx, -18),
         Paint()
-          ..color = const Color(0xFF6B4F3B)
+          ..color = isDark ? const Color(0xFF6B4F3B) : const Color(0xFF78350F)
           ..strokeWidth = 2.2,
       );
       canvas.drawCircle(
         Offset(lx, -18),
-        4.2,
+        4.4,
         Paint()
           ..color = isDead
               ? colors.textMuted.withValues(alpha: 0.4)
-              : const Color(0xFFFBBF24),
+              : (isDark ? const Color(0xFFFBBF24) : const Color(0xFFEA580C)),
       );
+      if (!isDead && !isDark) {
+        canvas.drawCircle(
+          Offset(lx, -18),
+          2.2,
+          Paint()..color = const Color(0xFFFEF08A),
+        );
+      }
     }
     canvas.restore();
   }
@@ -1445,7 +1506,10 @@ class _PookieWorldPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = const Color(0xFF34D399).withValues(alpha: 0.28)
+        ..color = (isDark
+                ? const Color(0xFF34D399)
+                : const Color(0xFF0EA5E9))
+            .withValues(alpha: isDark ? 0.28 : 0.22)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 18
         ..strokeCap = StrokeCap.round,
@@ -1454,7 +1518,10 @@ class _PookieWorldPainter extends CustomPainter {
       canvas.drawPath(
         path.shift(const Offset(0, 14)),
         Paint()
-          ..color = const Color(0xFFA78BFA).withValues(alpha: 0.22)
+          ..color = (isDark
+                  ? const Color(0xFFA78BFA)
+                  : const Color(0xFF10B981))
+              .withValues(alpha: isDark ? 0.22 : 0.18)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 12
           ..strokeCap = StrokeCap.round,
@@ -1475,7 +1542,11 @@ class _PookieWorldPainter extends CustomPainter {
           Rect.fromCenter(center: Offset(lx, ly), width: 10, height: 13),
           const Radius.circular(3),
         ),
-        Paint()..color = const Color(0xFFF59E0B).withValues(alpha: alpha * 0.85),
+        Paint()
+          ..color = (isDark
+                  ? const Color(0xFFF59E0B)
+                  : const Color(0xFFEA580C))
+              .withValues(alpha: alpha * (isDark ? 0.85 : 0.72)),
       );
     }
   }
@@ -1484,6 +1555,19 @@ class _PookieWorldPainter extends CustomPainter {
     canvas.save();
     final bob = math.sin(progress * math.pi * 2) * 4.0;
     canvas.translate(center.dx, center.dy + bob);
+    // Sunlit cloud cushion beneath floating island in daylight
+    if (!isDark) {
+      canvas.drawCircle(
+        const Offset(-16, 12),
+        9,
+        Paint()..color = Colors.white.withValues(alpha: 0.75),
+      );
+      canvas.drawCircle(
+        const Offset(14, 13),
+        8,
+        Paint()..color = Colors.white.withValues(alpha: 0.75),
+      );
+    }
     // Floating rock base
     final rock = Path()
       ..moveTo(-26, 0)
@@ -1491,14 +1575,19 @@ class _PookieWorldPainter extends CustomPainter {
       ..lineTo(8, 18)
       ..lineTo(-10, 16)
       ..close();
-    canvas.drawPath(rock, Paint()..color = const Color(0xFF7C5338));
+    canvas.drawPath(
+      rock,
+      Paint()
+        ..color = isDark ? const Color(0xFF7C5338) : const Color(0xFFB07D4F),
+    );
     // Lush island top
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(-28, -5, 56, 8),
         const Radius.circular(4),
       ),
-      Paint()..color = const Color(0xFF34D399),
+      Paint()
+        ..color = isDark ? const Color(0xFF34D399) : const Color(0xFF10B981),
     );
     // Mythic spire
     canvas.drawRRect(
@@ -1506,12 +1595,13 @@ class _PookieWorldPainter extends CustomPainter {
         const Rect.fromLTWH(-8, -22, 16, 18),
         const Radius.circular(4),
       ),
-      Paint()..color = const Color(0xFFFEF3C7),
+      Paint()
+        ..color = isDark ? const Color(0xFFFEF3C7) : Colors.white,
     );
     canvas.drawCircle(
       const Offset(0, -28),
       5,
-      Paint()..color = const Color(0xFFFBBF24),
+      Paint()..color = const Color(0xFFF59E0B),
     );
     canvas.restore();
   }

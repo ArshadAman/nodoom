@@ -415,6 +415,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       healthUsedMinutes,
       curedToday: curedToday,
       curedAtMinutes: curedAtMinutes,
+      maxMinutes: totalLimit > 0
+          ? totalLimit
+          : PetHealthCalculator.deathThresholdMinutes,
     );
     final vitality = switch (_previewHealthStage) {
       PetStage.wilting => 35,
@@ -1093,51 +1096,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             lifeStage: lifeStage,
                             onTap: () => showQuestsLifeSheet(context, ref),
                           ),
-                          const SizedBox(height: 8),
-                          InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: () => context.push('/break-passes'),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 9,
-                              ),
-                              decoration: BoxDecoration(
-                                color: c.surfaceElevated,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: c.hairline),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.confirmation_number_outlined,
-                                    size: 16,
-                                    color: c.terracotta,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      'Break Passes',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelLarge
-                                          ?.copyWith(color: c.textPrimary),
-                                    ),
-                                  ),
-                                  Text(
-                                    '${ref.watch(breakPassBalanceStreamProvider).value ?? 0} left · Get more ›',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(
-                                          color: c.terracotta,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -1543,25 +1501,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 ),
                 const SizedBox(height: 18),
                 TactileButton(
-                  label: _isInPreviewSandbox
-                      ? 'Simulate Revive · Free'
-                      : 'Revive · ₹29',
+                  label: 'Revive · ₹29',
                   variant: TactileButtonVariant.terracotta,
                   icon: Icons.healing_rounded,
                   onPressed: () async {
-                    if (_isInPreviewSandbox) {
-                      _clearAllPreviews();
-                      Navigator.pop(ctx);
-                      _triggerReaction(PipMood.cheering);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Simulated revive applied — no real money charged.',
-                          ),
-                        ),
-                      );
-                      return;
-                    }
                     await db.curePipWithDirectPack(
                       dateKey: dateKey,
                       currentTotalMinutes: totalUsedMinutes,

@@ -160,16 +160,18 @@ abstract final class PetHealthCalculator {
     int totalUsedMinutes, {
     required bool curedToday,
     int curedAtMinutes = 0,
+    int maxMinutes = deathThresholdMinutes,
   }) {
+    final cap = maxMinutes > 0 ? maxMinutes : deathThresholdMinutes;
     final effective = effectiveMinutes(
       totalUsedMinutes,
       curedToday: curedToday,
       curedAtMinutes: curedAtMinutes,
     );
     if (effective <= 0) return 100;
-    if (effective >= deathThresholdMinutes) return 0;
-    final remaining = deathThresholdMinutes - effective;
-    return ((remaining / deathThresholdMinutes) * 100).round().clamp(1, 100);
+    if (effective >= cap) return 0;
+    final remaining = cap - effective;
+    return ((remaining / cap) * 100).round().clamp(1, 100);
   }
 
   static String stageLabel(PetStage stage) {

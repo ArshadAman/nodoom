@@ -226,7 +226,6 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
 
     final progress =
         totalSec > 0 ? (remainingSec / totalSec).clamp(0.0, 1.0) : 0.0;
-    final sessionsCompleted = settings?.pomodoroSessionsCompleted ?? 0;
 
     final PipMood mood;
     final String heading;
@@ -381,7 +380,19 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
     }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
+    return PopScope(
+      canPop: !isFocusActive,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final nav = Navigator.of(context);
+        await _confirmEndEarly(db);
+        if (!mounted) return;
+        final latest = await db.getSettings();
+        if (latest.pomodoroEndsAtEpochMs == 0 && mounted) {
+          nav.pop();
+        }
+      },
+      child: Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -391,16 +402,6 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
           statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
         ),
         title: const Text('Focus Sanctuary'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Chip(
-              avatar: Icon(Icons.local_fire_department_rounded,
-                  size: 16, color: c.terracotta),
-              label: Text('$sessionsCompleted'),
-            ),
-          ),
-        ],
       ),
       body: Stack(
         children: [
@@ -548,6 +549,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
           ),
         ],
       ),
+    ),
     );
   }
 }

@@ -80,32 +80,78 @@ object CalmAudioEngine {
             try {
                 track.play()
                 val chunk = ShortArray(1024)
+                // Pink-noise / multi-pole filter states
+                var b0 = 0.0
+                var b1 = 0.0
+                var b2 = 0.0
                 var lp1 = 0.0
                 var lp2 = 0.0
+                var bp1 = 0.0
+                var bp2 = 0.0
                 var lfoPhase = 0.0
+                var lfoPhase2 = 0.0
+                // Rain droplet state
+                var dropAmp = 0.0
+                var dropPhase = 0.0
+                var dropFreq = 1200.0
+                // Campfire crackle & pop state
+                var crackleAmp = 0.0
+                var popAmp = 0.0
+                var popPhase = 0.0
                 var fade = 0.0
                 val rng = Random(System.currentTimeMillis())
 
                 while (ambientRunning) {
                     for (i in chunk.indices) {
                         val white = rng.nextDouble(-1.0, 1.0)
+                        // Paul Kellet's pink noise approximation for natural warmth
+                        b0 = 0.99765 * b0 + white * 0.0990460
+                        b1 = 0.96300 * b1 + white * 0.2965164
+                        b2 = 0.57000 * b2 + white * 1.0526913
+                        val pink = (b0 + b1 + b2 + white * 0.1848) * 0.14
+
                         val sample = when (soundscape) {
                             "campfire" -> {
-                                lp1 = lp1 * 0.96 + white * 0.04
-                                val crackle = if (rng.nextInt(900) == 0) rng.nextDouble(0.25, 0.55) else 0.0
-                                lp2 = lp2 * 0.65 + crackle * 0.35
-                                (lp1 * 2.2 + lp2) * 0.25
+                                // Deep warm hearth rumble + crisp wood crackles & pops
+                                lp1 = lp1 * 0.993 + pink * 0.007
+                                lp2 = lp2 * 0.94 + pink * 0.06
+                                if (rng.nextInt(3200) == 0) {
+                                    crackleAmp = rng.nextDouble(0.30, 0.70)
+                                }
+                                if (rng.nextInt(14000) == 0) {
+                                    popAmp = rng.nextDouble(0.20, 0.45)
+                                    popPhase = 0.0
+                                }
+                                crackleAmp *= 0.975
+                                popPhase += (2.0 * PI * 320.0) / SAMPLE_RATE
+                                popAmp *= 0.992
+                                val crackle = white * crackleAmp * 0.65
+                                val pop = sin(popPhase) * popAmp * 0.55
+                                (lp1 * 4.5 + lp2 * 0.9 + crackle + pop) * 0.28
                             }
                             "wind" -> {
-                                lfoPhase += (2.0 * PI * 0.12) / SAMPLE_RATE
-                                val swell = 0.45 + 0.55 * (0.5 + 0.5 * sin(lfoPhase))
-                                lp1 = lp1 * 0.985 + white * 0.015
-                                lp1 * 3.8 * swell * 0.22
+                                // Sweeping resonant bandpass gusts + soft airy overtone
+                                lfoPhase += (2.0 * PI * 0.09) / SAMPLE_RATE
+                                lfoPhase2 += (2.0 * PI * 0.21) / SAMPLE_RATE
+                                val gust = 0.35 + 0.65 * (0.5 + 0.5 * sin(lfoPhase)) * (0.65 + 0.35 * sin(lfoPhase2))
+                                val cutoff = 0.04 + 0.09 * gust
+                                bp1 += cutoff * (pink - bp1 - bp2 * 0.55)
+                                bp2 += cutoff * (bp1 - bp2)
+                                val breeze = bp2 * (1.2 + 2.4 * gust)
+                                breeze * 0.35
                             }
-                            else -> { // rain
-                                lp1 = lp1 * 0.88 + white * 0.12
-                                lp2 = lp2 * 0.95 + lp1 * 0.05
-                                (lp1 * 0.5 + lp2 * 1.4) * 0.20
+                            else -> { // rain: steady soft patter + distinct water droplets
+                                lp1 = lp1 * 0.90 + pink * 0.10
+                                lp2 = lp2 * 0.72 + pink * 0.28
+                                if (rng.nextInt(2600) == 0) {
+                                    dropAmp = rng.nextDouble(0.10, 0.24)
+                                    dropFreq = rng.nextDouble(950.0, 2200.0)
+                                    dropPhase = 0.0
+                                }
+                                dropPhase += (2.0 * PI * dropFreq) / SAMPLE_RATE
+                                dropAmp *= 0.993
+                                val droplet = sin(dropPhase) * dropAmp
+                                (lp1 * 1.15 + lp2 * 0.45 + droplet) * 0.26
                             }
                         }
                         if (fade < 1.0) fade = (fade + 0.0004).coerceAtMost(1.0)
