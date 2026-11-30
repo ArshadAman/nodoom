@@ -96,10 +96,6 @@ class _LimitSetupScreenState extends ConsumerState<LimitSetupScreen> {
       ),
     );
 
-    // Seed sample 6-day history for Weekly Report exploration if empty.
-    final updatedApps = await db.getRestrictedApps();
-    await db.seedSampleWeeklyHistoryIfEmpty(updatedApps);
-
     if (!mounted) return;
     if (widget.isEditing) {
       context.go('/dashboard');

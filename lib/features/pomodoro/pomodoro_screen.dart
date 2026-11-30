@@ -164,7 +164,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
             ),
             const SizedBox(height: 6),
             Text(
-              'Ending early forfeits this session\'s +10% HP & +2m bonus.',
+              'Ending early forfeits this session\'s +10% HP & break reward.',
               style: Theme.of(ctx).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
@@ -380,10 +380,16 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen>
       );
     }
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        ),
         title: const Text('Focus Sanctuary'),
         actions: [
           Padding(

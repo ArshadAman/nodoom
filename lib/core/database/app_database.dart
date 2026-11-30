@@ -405,8 +405,7 @@ class AppDatabase extends _$AppDatabase {
     for (final r in rows) {
       countsByPackage[r.packageName] =
           (countsByPackage[r.packageName] ?? 0) + 1;
-      totalPaise +=
-          r.pricePaise > 0 ? r.pricePaise : r.durationMinutes * fallbackPaisePerMin;
+      totalPaise += r.pricePaise > 0 ? r.pricePaise : 0;
     }
     return BreakPassSpendSummary(
       totalUnlocks: rows.length,
@@ -472,6 +471,18 @@ class AppDatabase extends _$AppDatabase {
       if (apps.isEmpty) return 0;
 
       final records = await getUsageForDateRange([yesterdayKey]);
+      final startOfToday = FocusDateUtils.startOfLocalDay(now);
+      final hasYesterdayPresence = records.isNotEmpty ||
+          apps.any((app) => app.createdAt.isBefore(startOfToday));
+      if (!hasYesterdayPresence) {
+        await updateSettings(
+          AppSettingsCompanion(
+            lastRewardedDateKey: Value(yesterdayKey),
+          ),
+        );
+        return 0;
+      }
+
       final usageMap = {for (final r in records) r.packageName: r.usedMinutes};
       final allUnderLimit = apps.every(
         (app) => (usageMap[app.packageName] ?? 0) <= app.dailyLimitMinutes,

@@ -182,6 +182,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen>
                             subtitle:
                                 'Detects when you tap a DM notification so you get 5 min to reply without unlocking your feed. Never reads message text. On Android 13+, if greyed out, open App Info → ⋮ → Allow restricted settings.',
                             granted: _notificationAccessGranted,
+                            badgeWhenPending: 'Optional',
                             icon: Icons.mark_chat_unread_outlined,
                             buttonLabel: _notificationAccessGranted
                                 ? 'Notification Access Enabled'

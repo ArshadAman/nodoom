@@ -31,14 +31,17 @@ class WeeklyReportScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Weekly report')),
-      body: FutureBuilder<(List<DailyUsageRecord>, int)>(
+      body: FutureBuilder<(List<DailyUsageRecord>, BreakPassSpendSummary)>(
         future: Future.wait([
           db.getUsageForDateRange(dateKeys),
-          db.getBreakPassesUsedSince(
-            DateTime.now().subtract(const Duration(days: 7)),
+          db.getSpendSummary(
+            since: DateTime.now().subtract(const Duration(days: 7)),
           ),
         ]).then(
-          (res) => (res[0] as List<DailyUsageRecord>, res[1] as int),
+          (res) => (
+            res[0] as List<DailyUsageRecord>,
+            res[1] as BreakPassSpendSummary,
+          ),
         ),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
@@ -46,7 +49,9 @@ class WeeklyReportScreen extends ConsumerWidget {
           }
 
           final records = snapshot.data!.$1;
-          final passesUsed = snapshot.data!.$2;
+          final spendSummary = snapshot.data!.$2;
+          final passesUsed = spendSummary.totalUnlocks;
+          final spendInr = spendSummary.estimatedSpendInr;
 
           final dailyTotals = <String, int>{for (final k in dateKeys) k: 0};
           final appTotals = <String, int>{};
@@ -171,7 +176,7 @@ class WeeklyReportScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                '₹${passesUsed * 16} · $passesUsed',
+                                '₹$spendInr · $passesUsed',
                                 style: AppTypography.metric(
                                   context,
                                   size: 22,

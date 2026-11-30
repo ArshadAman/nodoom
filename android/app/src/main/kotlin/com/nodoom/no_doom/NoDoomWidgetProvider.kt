@@ -30,12 +30,14 @@ class NoDoomWidgetProvider : AppWidgetProvider() {
         fun saveSnapshotAndRefresh(
             context: Context,
             focusScore: Int,
+            vitality: Int,
             savedLine: String,
             spendLine: String,
         ) {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .putInt("focusScore", focusScore)
+                .putInt("vitality", vitality)
                 .putString("savedLine", savedLine)
                 .putString("spendLine", spendLine)
                 .apply()
@@ -55,6 +57,7 @@ class NoDoomWidgetProvider : AppWidgetProvider() {
         ) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val score = prefs.getInt("focusScore", 100)
+            val vitality = prefs.getInt("vitality", score)
             val savedLine = prefs.getString("savedLine", "Pookie is protecting your focus")
                 ?: "Pookie is protecting your focus"
             val spendLine = prefs.getString("spendLine", "0 Break Passes used · ₹0 today")
@@ -64,7 +67,7 @@ class NoDoomWidgetProvider : AppWidgetProvider() {
                 setTextViewText(R.id.widget_score, "Score $score")
                 setTextViewText(R.id.widget_saved, savedLine)
                 setTextViewText(R.id.widget_spend, spendLine)
-                setProgressBar(R.id.widget_hp_bar, 100, score.coerceIn(0, 100), false)
+                setProgressBar(R.id.widget_hp_bar, 100, vitality.coerceIn(0, 100), false)
 
                 val launchIntent = Intent(context, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

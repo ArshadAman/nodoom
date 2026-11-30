@@ -233,6 +233,7 @@ class MainActivity : FlutterActivity() {
 
                 "updateHomeWidget" -> {
                     val score = call.argument<Int>("focusScore") ?: 100
+                    val vitality = call.argument<Int>("vitality") ?: score
                     val savedLine = call.argument<String>("savedLine")
                         ?: "Pookie is protecting your focus"
                     val spendLine = call.argument<String>("spendLine")
@@ -240,6 +241,7 @@ class MainActivity : FlutterActivity() {
                     NoDoomWidgetProvider.saveSnapshotAndRefresh(
                         applicationContext,
                         score,
+                        vitality,
                         savedLine,
                         spendLine,
                     )

@@ -90,11 +90,13 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
     final app = apps.where((a) => a.packageName == widget.packageName).firstOrNull;
     final appName = app?.appName ?? widget.packageName;
     final limit = app?.dailyLimitMinutes ?? 60;
-    final used = usageList
-            .where((u) => u.packageName == widget.packageName)
-            .firstOrNull
-            ?.usedMinutes ??
-        limit;
+    final usedRecord = usageList
+        .where((u) => u.packageName == widget.packageName)
+        .firstOrNull;
+    final used = usedRecord?.usedMinutes ?? 0;
+    final isPomodoroLocked =
+        (settings?.pomodoroEndsAtEpochMs ?? 0) > DateTime.now().millisecondsSinceEpoch &&
+            used < limit;
     final selectedPass = FocusLockScreen.passOptions[_selectedOptionIndex];
 
     if (_celebrating) {
@@ -152,7 +154,9 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
                 StaggeredEntrance(
                   index: 2,
                   child: Text(
-                    'Time\'s up for today',
+                    isPomodoroLocked
+                        ? 'Focus session active'
+                        : 'Time\'s up for today',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
@@ -261,7 +265,7 @@ class _FocusLockScreenState extends ConsumerState<FocusLockScreen> {
                       },
                     ),
                   )
-                else if (bonusMinutes == 0)
+                else
                   StaggeredEntrance(
                     index: 5,
                     child: Column(

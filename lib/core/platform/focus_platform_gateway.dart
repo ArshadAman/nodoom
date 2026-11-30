@@ -53,6 +53,7 @@ abstract class FocusPlatformGateway {
   Future<void> goToDeviceHome();
   Future<void> updateHomeWidget({
     required int focusScore,
+    int? vitality,
     required String savedLine,
     required String spendLine,
   });
@@ -370,12 +371,14 @@ class AndroidFocusGateway implements FocusPlatformGateway {
   @override
   Future<void> updateHomeWidget({
     required int focusScore,
+    int? vitality,
     required String savedLine,
     required String spendLine,
   }) async {
     try {
       await _channel.invokeMethod('updateHomeWidget', {
         'focusScore': focusScore,
+        'vitality': vitality ?? focusScore,
         'savedLine': savedLine,
         'spendLine': spendLine,
       });

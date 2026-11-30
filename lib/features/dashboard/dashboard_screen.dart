@@ -355,7 +355,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         unlocks.where((u) => !u.unlockedAt.isBefore(startOfToday)).toList();
     final todaySpendPaise = todayUnlocks.fold<int>(
       0,
-      (sum, u) => sum + (u.pricePaise > 0 ? u.pricePaise : u.durationMinutes * 50),
+      (sum, u) => sum + (u.pricePaise > 0 ? u.pricePaise : 0),
     );
     final todaySpendInr = (todaySpendPaise / 100).round();
 
@@ -493,6 +493,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
       gateway.updateHomeWidget(
         focusScore: focusScore,
+        vitality: vitality,
         savedLine: petStage == PetStage.dead
             ? 'Pookie fainted (8h+) · Tap to revive'
             : 'Pookie $vitality% HP ($stageLabel) · $savedLabel saved',
@@ -1091,6 +1092,51 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             bonusMinutes: bonusMinutes,
                             lifeStage: lifeStage,
                             onTap: () => showQuestsLifeSheet(context, ref),
+                          ),
+                          const SizedBox(height: 8),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () => context.push('/break-passes'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: c.surfaceElevated,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: c.hairline),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.confirmation_number_outlined,
+                                    size: 16,
+                                    color: c.terracotta,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'Break Passes',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge
+                                          ?.copyWith(color: c.textPrimary),
+                                    ),
+                                  ),
+                                  Text(
+                                    '${ref.watch(breakPassBalanceStreamProvider).value ?? 0} left · Get more ›',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          color: c.terracotta,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ],
                       ),

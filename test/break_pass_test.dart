@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:no_doom/core/database/app_database.dart';
@@ -103,6 +104,28 @@ void main() {
       expect(summary.estimatedSpendInr, 45); // (250 + 1250 + 3000) / 100 = 45
       expect(summary.countsByPackage['com.instagram.android'], 2);
       expect(summary.countsByPackage['com.google.android.youtube'], 1);
+    });
+
+    test('getSpendSummary does not charge ₹ for free earned Quest Bonus unlocks', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.ensureInitialized();
+
+      await db.updateSettings(
+        const AppSettingsCompanion(bonusFocusMinutes: Value(10)),
+      );
+      final ok = await db.consumeBonusFocusMinutes(
+        packageName: 'com.android.chrome',
+        minutes: 5,
+        now: DateTime(2026, 11, 30, 9, 0),
+      );
+      expect(ok, isTrue);
+
+      final summary = await db.getSpendSummary(
+        since: DateTime(2026, 11, 30, 0, 0),
+      );
+      expect(summary.totalUnlocks, 1);
+      expect(summary.estimatedSpendInr, 0);
     });
   });
 }

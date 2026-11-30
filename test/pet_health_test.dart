@@ -192,5 +192,26 @@ void main() {
       expect(afterLoss.streakDays, 0);
       expect(afterLoss.bonusFocusMinutes, 0);
     });
+
+    test('brand-new Day-0 install does not award fake Day-1 streak or bonus', () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.ensureInitialized();
+
+      final now = DateTime.now();
+      await db.upsertRestrictedApp(
+        RestrictedAppsCompanion.insert(
+          packageName: 'com.android.chrome',
+          appName: 'Chrome',
+          dailyLimitMinutes: const Value(45),
+        ),
+      );
+
+      final earned = await db.evaluateDailyStreakRewardIfNeeded(now: now);
+      expect(earned, 0);
+      final s = await db.getSettings();
+      expect(s.streakDays, 0);
+      expect(s.bonusFocusMinutes, 0);
+    });
   });
 }
