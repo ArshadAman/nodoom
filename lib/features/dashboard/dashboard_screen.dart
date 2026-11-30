@@ -1619,11 +1619,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final weekAgo = DateTime.now().subtract(const Duration(days: 7));
     final weekUnlocks =
         unlocks.where((u) => !u.unlockedAt.isBefore(weekAgo)).toList();
-    final weekSpendInr = weekUnlocks.length * 16;
+    final weekSpendPaise = weekUnlocks.fold<int>(
+      0,
+      (sum, u) => sum + (u.pricePaise > 0 ? u.pricePaise : 0),
+    );
+    final weekSpendInr = (weekSpendPaise / 100).round();
 
     final countsByPkg = <String, int>{};
+    final spendPaiseByPkg = <String, int>{};
     for (final u in weekUnlocks) {
       countsByPkg[u.packageName] = (countsByPkg[u.packageName] ?? 0) + 1;
+      if (u.pricePaise > 0) {
+        spendPaiseByPkg[u.packageName] =
+            (spendPaiseByPkg[u.packageName] ?? 0) + u.pricePaise;
+      }
     }
 
     String topPkg = '';
@@ -1725,7 +1734,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           Text(
                             weekUnlocks.isEmpty
                                 ? 'Zero Break Passes used this week — ₹0 spent on unlocks.'
-                                : '${weekUnlocks.length} unlocks (~₹$weekSpendInr value), most often on $topAppName ($topCount×).',
+                                : '${weekUnlocks.length} unlocks (₹$weekSpendInr spent), most often on $topAppName ($topCount×).',
                             style: Theme.of(ctx).textTheme.bodyMedium,
                           ),
                           if (countsByPkg.isNotEmpty) ...[
@@ -1736,6 +1745,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                       .firstOrNull
                                       ?.appName ??
                                   e.key;
+                              final appSpendInr =
+                                  ((spendPaiseByPkg[e.key] ?? 0) / 100).round();
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Row(
@@ -1746,7 +1757,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                         style:
                                             Theme.of(ctx).textTheme.bodyMedium),
                                     Text(
-                                      '${e.value}× · ₹${e.value * 16}',
+                                      '${e.value}× · ₹$appSpendInr',
                                       style: AppTypography.metric(
                                         ctx,
                                         size: 13,
@@ -2113,7 +2124,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               if (!granted) return;
                               final count =
                                   weekUnlocks.isEmpty ? 2 : weekUnlocks.length;
-                              final spend = count * 16;
+                              final spend =
+                                  weekUnlocks.isEmpty ? 32 : weekSpendInr;
                               await gateway.triggerSpendNotification(
                                 title:
                                     'You spent ₹$spend unlocking $topAppName',
